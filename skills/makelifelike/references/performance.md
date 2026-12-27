@@ -76,7 +76,7 @@ Also: render on demand (`kit.renderOnDemand`, or `frameloop="demand"` in R3F) fo
 ## 5. Assets and loading
 
 - glTF binary (`.glb`) with meshopt or Draco geometry and KTX2 textures.
-- `npx @gltf-transform/cli optimize in.glb out.glb --texture-compress ktx2 --compress meshopt`
+- `npx @gltf-transform/cli@4.2.1 optimize in.glb out.glb --texture-compress ktx2 --compress meshopt`
 - Resize textures to what the screen can show. A prop that covers 200 pixels does not need a 4k map.
 - Environment maps: 1k `.hdr` is 1 to 2 MB. Do not ship 8k for lighting.
 - Loading order: poster image, then low-detail scene, then full textures. Never a blank canvas.

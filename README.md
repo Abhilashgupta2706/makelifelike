@@ -8,12 +8,21 @@ For 3D (three.js, React Three Fiber and others), video, animation, 2D art and AI
 
 ## Install
 
-Claude Code:
+Claude Code. Run these **one at a time**:
 
-    /plugin marketplace add Abhilashgupta2706/makelifelike
-    /plugin install makelifelike@makelifelike
+```
+/plugin marketplace add Abhilashgupta2706/makelifelike
+```
 
-Claude apps: download `makelifelike.skill` from [Releases](https://github.com/Abhilashgupta2706/makelifelike/releases) and upload it as a skill.
+```
+/plugin install makelifelike@makelifelike
+```
+
+If the second command only opens the Discover tab, run this in a normal terminal instead:
+
+```
+claude plugin install makelifelike@makelifelike
+```
 
 Other AI tools: give them the `skills/makelifelike` folder and ask them to follow `SKILL.md`.
 
@@ -27,34 +36,41 @@ or just say: "use makelifelike to make this as realistic as possible".
 
 | Part | What it is |
 |---|---|
-| Autopilot | Detects the tools used, renders the work, keeps a list of what is visible, fixes the biggest faults first, checks the result |
-| Element library | Short entries for sky, water, fire, terrain, plants by type, buildings, vehicles and their interiors, home interiors, people and anatomy, animals, space, objects, lights, movement and speech, camera and sun changes |
-| three.js code | Lighting and camera helpers, ocean with reflections, grass, sun changes, plants and flowers, interior materials and fittings |
-| Judge | A separate reviewer that sees only the images |
+| Autopilot | Looks at the work, lists what is visible, fixes the biggest faults first, checks the result |
+| Element library | Short written entries: nature, weather, buildings, vehicles, interiors, products, fabrics, electronics, outdoor structures, people, animals, space, movement, sound |
+| three.js code | Light, soft bounce, cloth, ocean, fire, smoke, fog, splashes, rain, glass and liquids, carpets, chairs, phones, fans, towers, plants, interiors |
+| Blender route | Used when Blender is found and you need a still or video. Optional |
+| Scanned assets | Downloader for free CC0 files. **Not yet run against the live sites** |
+| Checks | Scene checks (sizes, floating objects, materials, lights), frame checks, and a separate judge |
 
-## What to expect
+![Effects](docs/family-effects.jpg)
+![Glass and products](docs/family-glass.jpg)
+![Fabrics and chairs](docs/family-fabrics.jpg)
+![Electronics and structures](docs/family-objects.jpg)
 
-It moves a scene towards realism. **It does not make a web scene look like a photograph.** Scores below are out of 10 from AI reviewers in this project's own tests, where 10 cannot be told from a camera.
+## Does it help? Measured, not assumed
 
-| Test | Score |
-|---|---|
-| Harbour scene, before and after a fresh AI used the plugin | 4 → 5 |
-| Plant code | 6.5 |
-| Interior code: car, room | 5, 6 |
+The same brief (a bedroom in morning light) was built four times by fresh AIs. Three reviewers scored the images out of 10 without knowing which was which. 10 means it cannot be told from a photograph.
 
-![Harbour before and after](docs/harbour-before-after.jpg)
-![Potted plants](docs/plants.jpg)
+| | Without plugin | With plugin |
+|---|---|---|
+| Browser (three.js) | 4.7 | 4.0 |
+| Blender | 6.0 | 7.0 |
 
-| Car interior | Room |
-|---|---|
-| ![Car](docs/car.jpg) | ![Room](docs/room.jpg) |
+![Four bedrooms](docs/comparison.jpg)
 
-- **Most element entries are written guidance, not tested code.** No list covers everything; unlisted things are handled by the method in `references/elements/INDEX.md`.
-- Code was render-tested with three.js r188 on software rendering. Frame rate, WebGPU on a real graphics card and Windows were not tested.
+This is **one scene and one build each**, so treat it as a first reading. The plugin helped with Blender and did not help this browser still (an earlier run gave 5.0 against 4.7). **It does not make a web scene look like a photograph.** In the browser its main value so far is ready-made parts for many kinds of object.
+
+## Limits
+
+- Most element entries are written guidance, not tested code. No list covers everything.
+- Rendered with software only: frame rate, WebGPU and GPU rendering are untested. The Blender script was run through the `bpy` package on Linux, not the desktop app on Windows or macOS.
 - People, faces, animals and food need scanned assets, offline rendering or AI video tools to look real.
-- The screenshot scripts need Python with `playwright` and `pillow`, and Chrome.
+- Screenshot scripts need Python with `playwright` and `pillow`, and Chrome.
 
-![Reflections, motion and three sun positions](docs/reflections-and-sun.jpg)
+## Network and downloads
+
+The plugin sends no data about you. The only script that goes online is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org` and `ambientcg.com`, shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project.
 
 ## Contributing
 

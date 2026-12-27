@@ -2,9 +2,11 @@
 """Screenshot a 3D page in headless Chrome so an agent can LOOK at its own render.
 
 Usage:
-  python3 capture.py URL OUT.png [--width 1280] [--height 720] [--wait 4000]
+  python3 capture.py URL OUT.png [--width 1280] [--height 720] [--wait 4000] [--timeout 900]
                                  [--ref REFERENCE.jpg] [--gray] [--eval "JS expression"]
 
+  --timeout  Seconds to wait for a page that has set window.__ready = false (progressive
+          renders, cloth settling). Set it false as early as the page can.
   --ref   Also writes OUT_compare.png: reference photo on the left, render on the right,
           and a greyscale row underneath (compare VALUES first, colour second).
   --gray  Also writes OUT_gray.png (the "squint test": do light and shadow read without colour?).
@@ -28,6 +30,7 @@ def main():
     ap.add_argument("url"); ap.add_argument("out")
     ap.add_argument("--width", type=int, default=1280); ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--wait", type=int, default=4000)
+    ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--ref"); ap.add_argument("--gray", action="store_true"); ap.add_argument("--eval", dest="js")
     a = ap.parse_args()
 
@@ -42,13 +45,19 @@ def main():
         page = browser.new_page(viewport={"width": a.width, "height": a.height})
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "favicon" not in m.location.get("url", "") else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(a.url)
+        page.goto(a.url, timeout=a.timeout * 1000)
         try:
             page.wait_for_function("window.__ready === true", timeout=max(a.wait, 1000) * 6)
         except Exception:
-            page.wait_for_timeout(a.wait)
+            if page.evaluate("window.__ready === false"):  # still rendering, and says so
+                try:
+                    page.wait_for_function("window.__ready === true", timeout=a.timeout * 1000)
+                except Exception:
+                    errors.append("window.__ready never became true within --timeout")
+            else:
+                page.wait_for_timeout(a.wait)
         page.wait_for_timeout(300)
-        page.screenshot(path=a.out)
+        page.screenshot(path=a.out, timeout=a.timeout * 1000)
         if a.js:
             print(json.dumps(page.evaluate(a.js), indent=1))
         browser.close()

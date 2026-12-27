@@ -26,7 +26,8 @@ Every heading, by file. Search with `grep -rn "^## " references/elements/`.
 - `buildings.md`: Facade; Windows and glass; Concrete and masonry; Steel structures and bridges; Interiors and furniture; City and skyline
 - `built.md`: Roofs; Floors; Walls and partitions; Fences gates and stairs; Poles and overhead wires; Street furniture; Text signs and number plates; Temples monuments and ornament; Cranes and construction sites; Harbour and waterfront; Flags and curtains; Mirrors
 - `change.md`: Moving camera; Changing viewing angle; Sun direction and time of day changing; Weather and season changing; Lights switching; Continuity across shots
-- `fire-smoke.md`: Flame; Smoke and steam; Dust; Explosion and sparks
+- `fabrics-furniture.md`: Carpet and rug; Towel and terry cloth; Curtain; Cloth types; Chair types
+- `fire-smoke.md`: Flame; Smoke and steam; Dust; Explosion and sparks; Wind; Fog volumes; Water splash
 - `home.md`: Sofa; Bed and bedding; Wardrobes and storage; Tables and chairs; Kitchen and cooktop; Refrigerator; Washing machine; Air conditioner fan and cooler; TV and electronics; Toilet and washbasin; Bathroom shower and tiles; Curtains rugs and decor
 - `lights.md`: Household lamps; Street and industrial; Neon and LED signs; Screens; Vehicle lamps; Light beams
 - `motion.md`: Walking; Running; Idle and gestures; Talking and lip sync; Speaking to camera and listening; Facial expression and blinking; Animal gaits; Vehicles in motion; Falling and collisions; Cloth hair and rope in wind; Plants and water in motion
@@ -34,8 +35,11 @@ Every heading, by file. Search with `grep -rn "^## " references/elements/`.
 - `people.md`: Whole figure; Face and skin; Eyes and teeth; Hair; Hands; Clothing; Crowds
 - `plant-types.md`: Leaf anatomy and shapes; Flower anatomy and shapes; Broadleaf trees (neem mango banyan peepal oak); Palms and bamboo; Conifers; Houseplants (money plant snake plant monstera ferns); Garden flowers (rose marigold hibiscus lotus sunflower); Crops (rice wheat sugarcane cotton maize); Succulents and cacti; Climbers and hedges; Fruit and vegetable plants; Growth seasons and decay
 - `plants.md`: Tree; Forest; Grass; Flowers and leaves; Moss and ground cover; Bushes; Crops and fields
+- `products.md`: Glass types; Liquid in a glass; Bottles and perfume; Packaged goods (jar can carton); Mirrors in products and rooms
 - `sky-weather.md`: Sun; Clear sky; Clouds; Fog and haze; Rain; Falling and lying snow; Night sky; Lightning; Twilight and blue hour; Rainbow and aurora
+- `sound.md`: Sound that matches the picture
 - `space.md`: Sun from space; Earth from orbit; Moon; Planets; Stars and Milky Way; Satellites; Spacecraft and stations; Lighting in vacuum
+- `tech-infrastructure.md`: Smartphones; Chargers and cables; Fans; Light fittings; Satellite dish; Rooftop antenna; Cell tower; Petrol pump; Concrete and cement; Brick and plaster; Painted metal
 - `terrain.md`: Mountains; Rocks and cliffs; Soil and mud; Sand and desert; Roads and paving; Caves; Volcanoes and lava
 - `vehicle-interiors.md`: Dashboard and instrument cluster; Steering wheel and column; AC vents and climate controls; Infotainment screen; Seats and belts; Door trim and handles; Pedals gear and handbrake; Glass mirrors and headliner; Bus train and aircraft cabins; Auto rickshaw and two-wheeler controls
 - `vehicles.md`: Cars; Two-wheelers and autos; Trucks, buses and trains; Ships and boats; Aircraft

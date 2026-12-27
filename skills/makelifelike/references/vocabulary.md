@@ -273,3 +273,15 @@ When the user shares a reel, a clip or an image of the result they want:
 | Creatures and soft parts | skeletal animation, spring bones, thin-skin translucency |
 | Effects with timing | anticipation then impact, flipbook simulation, curl noise, decals left behind, camera shake, light from the effect itself |
 | Cities | stepped massing, curtain wall, roof water tanks, light trails, aerial perspective |
+
+## Named effects worth asking for one at a time
+
+Add one, screenshot, keep it only if the frame improves.
+
+| Name | Use it for |
+|---|---|
+| anisotropic reflections | brushed metal, hair, satin, vinyl records |
+| greebling and displacement | flat hulls, facades, rock and soil that read as plain boxes |
+| Voronoi fracture | breaking glass, stone, concrete |
+| per-object motion blur | fast parts while the background stays sharp |
+| volumetric light shafts, HDR bloom | only where there is dust or a source brighter than the scene |

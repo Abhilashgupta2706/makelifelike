@@ -30,6 +30,35 @@ Script paths below are relative to this skill's folder; run them with a Python t
 
 Ask first only for: downloading assets, installing or upgrading packages, changing renderer or framework, or spending credits on paid generation.
 
+## Start from tested code, not from scratch
+
+When the thing is in this table, import the module and adapt it. Do not rebuild it. Paths are in `assets/`; read the exports at the top of the file.
+
+| Need | Module |
+|---|---|
+| Sun, sky, shadows, contact, grade, audit | `realism-kit.js` |
+| Soft light and bounce for a still, cloth drape, pillows, view out of a window | `realism-studio.js` (`accumulate`, `drapeCloth`, `pillowGeometry`, `windowView`) |
+| Ocean with reflections, grass, moving sun | `realism-elements.js` |
+| Fire, smoke, fog, water splash, rain | `realism-effects.js` |
+| Glass, liquids, bottles, perfume, jars, cans, cartons, mirror | `realism-glass.js` |
+| Carpet, towel, curtain, fabrics, chairs | `realism-fabrics.js` |
+| Phones, chargers, TV, fans, lamps, dish, antenna, tower, petrol pump, concrete, brick | `realism-objects.js` |
+| Leaves, flowers, potted plants | `realism-plants.js` |
+| Leather, plastic, ceramic, cushions, vents, gauges, toilet, basin | `realism-interiors.js` |
+| Scanned HDRIs, textures and models (CC0) | `scripts/fetch_assets.py` then `realism-assets.js`. It shows the size and needs `--yes`: ask the user first |
+
+A thing not listed: build it from the nearest module's materials and shapes, then follow the method in `references/elements/INDEX.md`. Never use brand names or logos.
+
+When you use `accumulate` indoors, keep the sun strong enough to leave a clearly visible patch and crisp light-to-shade contrast. Soft light that flattens the frame scores worse than none: compare with your first lit render and keep the better one.
+
+## Blender, when it is there
+
+Run `python3 scripts/find_blender.py`. If Blender is found and the result is a still or a video, use it (`references/blender.md`, `scripts/blender_realism.py`). If not, or the result must run in a browser or game, stay with the route above. Never ask the user to install it just to proceed.
+
+## Check before you report
+
+`assets/realism-checks.js` `checkScene(THREE, scene, camera)` lists wrong sizes, floating or sunk objects, bad material values and light mistakes; fix or explain each. For video or animation, save frames and run `scripts/check_frames.py`.
+
 ## Before any code: five decisions
 
 State these in one short message. If the user has not said, **assume, say what you assumed, and proceed**. Do not stall on questions.
