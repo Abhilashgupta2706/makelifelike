@@ -75,7 +75,7 @@ class PolyHaven(Base):
         self.assertEqual((e["licence"], e["author"], e["dimensions_m"]), ("CC0", "Jane", [2.0, 1.5]))
         with open(os.path.join(self.out, e["files"]["color"]), "rb") as f:
             self.assertEqual(f.read(), b"diff")
-        self.assertTrue(all(ua == "makelifelike/1.1" for _, ua in self.requests))
+        self.assertTrue(all(ua == "makelifelike/1.2" for _, ua in self.requests))
 
         # pinned and cached: no network at all the second time
         self.requests.clear()
