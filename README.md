@@ -36,11 +36,11 @@ or just say: "use makelifelike to make this as realistic as possible".
 
 | Part | What it is |
 |---|---|
-| Autopilot | Looks at the work, lists what is visible, fixes the biggest faults first, checks the result |
+| Autopilot | Looks at the work, lists what is visible, fixes the biggest faults first, then has a fresh reviewer find what is still wrong |
 | Element library | Short written entries: nature, weather, buildings, vehicles, interiors, products, fabrics, electronics, outdoor structures, people, animals, space, movement, sound |
 | three.js code | Light, soft bounce, cloth, ocean, fire, smoke, fog, splashes, rain, glass and liquids, carpets, chairs, phones, fans, towers, plants, interiors |
-| Blender route | Used when Blender is found and you need a still or video. Optional |
-| Scanned assets | Downloader for free CC0 files. **Not yet run against the live sites** |
+| Blender route | **Optional.** Everything else works without Blender; when it is found and you need a still or video, it is used for higher quality |
+| Scanned assets | Downloader for free CC0 files. Poly Haven tested on the live site; ambientCG search tested, download not |
 | Checks | Scene checks (sizes, floating objects, materials, lights), frame checks, and a separate judge |
 
 ![Effects](docs/family-effects.jpg)
@@ -50,16 +50,19 @@ or just say: "use makelifelike to make this as realistic as possible".
 
 ## Does it help? Measured, not assumed
 
-The same brief (a bedroom in morning light) was built four times by fresh AIs. Three reviewers scored the images out of 10 without knowing which was which. 10 means it cannot be told from a photograph.
+Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without knowing which was which. 10 means it cannot be told from a photograph. All tests are small, so read them as first readings.
 
-| | Without plugin | With plugin |
+**The reviewer step (new in 1.2.0).** Three browser scenes, two follow-up builds each, two reviewers:
+
+| First build | Same AI checks its own screenshots | A fresh reviewer lists faults, then they are fixed |
 |---|---|---|
-| Browser (three.js) | 4.7 | 4.0 |
-| Blender | 6.0 | 7.0 |
+| 5.2 | 5.6 | **6.4** |
 
-![Four bedrooms](docs/comparison.jpg)
+**The ready-made code parts.** Three browser scenes, one build each, three reviewers: 5.2 with the plugin, 5.8 without it. **They did not make browser scenes look better.** Their value is building many kinds of object quickly.
 
-This is **one scene and one build each**, so treat it as a first reading. The plugin helped with Blender and did not help this browser still (an earlier run gave 5.0 against 4.7). **It does not make a web scene look like a photograph.** In the browser its main value so far is ready-made parts for many kinds of object.
+**Blender.** One bedroom, one build each: 6.0 without the plugin, 7.0 with it.
+
+![Four bedrooms from an earlier round](docs/comparison.jpg)
 
 ## Limits
 
@@ -70,7 +73,7 @@ This is **one scene and one build each**, so treat it as a first reading. The pl
 
 ## Network and downloads
 
-The plugin sends no data about you. The only script that goes online is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org` and `ambientcg.com`, shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project.
+The plugin sends no data about you. The only script that goes online is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org` and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project.
 
 ## Contributing
 

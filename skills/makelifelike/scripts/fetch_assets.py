@@ -14,7 +14,7 @@ import argparse, hashlib, json, os, re, sys, time, zipfile
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
-USER_AGENT = "makelifelike/1.1"
+USER_AGENT = "makelifelike/1.2"
 PH_API = "https://api.polyhaven.com"
 ACG_API = "https://ambientcg.com/api/v2/full_json"
 HOSTS = ("polyhaven.com", "polyhaven.org", "ambientcg.com")
