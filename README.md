@@ -36,7 +36,7 @@ or just say: "use makelifelike to make this as realistic as possible".
 
 | Part | What it is |
 |---|---|
-| Autopilot | Looks at the work, lists what is visible, fixes the biggest faults first, then has a fresh reviewer find what is still wrong |
+| How it works | Claude builds your scene its own way, then a fresh reviewer who sees only the picture lists what looks fake, and Claude fixes it. The library below is looked up when needed |
 | Element library | Short written entries: nature, weather, buildings, vehicles, interiors, products, fabrics, electronics, outdoor structures, people, animals, space, movement, sound |
 | three.js code | Sky, weather and night (rain, storm, snow, stars, moon, city lights, Mars), light, soft bounce, cloth, ocean, fire, smoke, fog, splashes, rain, glass and liquids, carpets, chairs, phones, fans, towers, plants, interiors |
 | Blender route | **Optional.** Everything else works without Blender; when it is found and you need a still or video, it is used for higher quality |
@@ -54,6 +54,8 @@ or just say: "use makelifelike to make this as realistic as possible".
 ## Does it help? Measured, not assumed
 
 Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without knowing which was which. 10 means it cannot be told from a photograph. All tests are small, so read them as first readings.
+
+**The current way of working (1.5.0).** Three new scenes, two builds each, three AI reviewers: plain Claude in one go 5.1, plain Claude with a second self-check pass 5.6, plugin 6.2. It costs about three agent passes instead of one, it did not win every scene (a desk at night went to plain Claude, 6.5 against 6.2), and it has not been compared with plain Claude given the same fresh reviewer, so the gain may come from the reviewer step alone.
 
 **The reviewer step (new in 1.2.0).** Three browser scenes built by plain Claude, two follow-up builds each, two reviewers:
 
