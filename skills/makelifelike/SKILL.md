@@ -37,6 +37,7 @@ When the thing is in this table, import the module and adapt it. Do not rebuild 
 | Need | Module |
 |---|---|
 | Sun, sky, shadows, contact, grade, audit | `realism-kit.js` |
+| Final still with real bounce light and soft shadows (path tracing, needs a real GPU) | `realism-pathtrace.js` (`pathTrace`) |
 | Soft light and bounce for a still, cloth drape, pillows, view out of a window | `realism-studio.js` (`accumulate`, `drapeCloth`, `pillowGeometry`, `windowView`) |
 | Ocean with reflections, grass, moving sun | `realism-elements.js` |
 | Fire, smoke, fog, water splash, rain | `realism-effects.js` |
@@ -55,6 +56,10 @@ When you use `accumulate` indoors, keep the sun strong enough to leave a clearly
 ## Blender, when it is there
 
 Run `python3 scripts/find_blender.py`. If Blender is found and the result is a still or a video, use it (`references/blender.md`, `scripts/blender_realism.py`). If not, or the result must run in a browser or game, stay with the route above. Never ask the user to install it just to proceed.
+
+## Path-traced stills (no Blender needed)
+
+For a final still or pre-rendered frame on a computer with a real GPU, path trace it: this is the largest jump in realism the browser offers. Use `assets/realism-pathtrace.js` (import map lines and scene rules are at the top of the file), set `window.__result` to what `pathTrace` returns and `window.__ready = true` when done, then from the project folder run `node <skill>/scripts/render.mjs page.html out.png` (Node 22+, Chrome or Edge). When `ok` is false, render the normal way and say why. Expect minutes per frame on a laptop. It is not for real-time views.
 
 ## Check before you report
 

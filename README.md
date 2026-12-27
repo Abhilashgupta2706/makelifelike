@@ -43,6 +43,8 @@ or just say: "use makelifelike to make this as realistic as possible".
 | Scanned assets | Downloader for free CC0 files. Poly Haven tested on the live site; ambientCG search tested, download not |
 | Checks | Scene checks (sizes, floating objects, materials, lights), frame checks, and a separate judge |
 
+**Path-traced stills, no Blender.** On a computer with a real graphics card the plugin can path trace a final picture in Chrome or Edge (slow: minutes per frame). Tested on a Windows laptop with Intel Iris Xe graphics; macOS and Linux GPUs are untested.
+
 ![Sky, weather and night](docs/sky-weather-night.jpg)
 ![Effects](docs/family-effects.jpg)
 ![Glass and products](docs/family-glass.jpg)
@@ -74,7 +76,7 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 ## Network and downloads
 
-The plugin sends no data about you. The only script that goes online is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org` and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project.
+The plugin sends no data about you. The only script that goes online is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org` and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project. A path-traced page loads `three-gpu-pathtracer` and `three-mesh-bvh` from jsDelivr.
 
 ## Contributing
 

@@ -9,7 +9,8 @@ assets = os.path.join(here, '..', 'assets')
 tmp = tempfile.mkdtemp()
 for f in glob.glob(os.path.join(assets, '*.js*')): shutil.copy(f, tmp)
 shutil.copytree(sys.argv[1], os.path.join(tmp, 'three'), ignore=shutil.ignore_patterns('src'))
-names = sorted(os.path.basename(f) for f in glob.glob(os.path.join(assets, '*.js')))
+# realism-pathtrace.js needs two packages from a CDN; it is tested on a real GPU, not here.
+names = sorted(os.path.basename(f) for f in glob.glob(os.path.join(assets, '*.js')) if not f.endswith('realism-pathtrace.js'))
 open(os.path.join(tmp, 'i.html'), 'w').write(
     '<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/webgpu":"./three/build/three.webgpu.js",'
     '"three/tsl":"./three/build/three.tsl.js","three/addons/":"./three/examples/jsm/"}}</script><script type="module">'

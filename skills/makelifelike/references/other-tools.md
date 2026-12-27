@@ -71,7 +71,7 @@ Use Blender when the output is a still, an animation or assets for the web, and 
 
 ## 7. Path tracing in the browser
 
-`three-gpu-pathtracer` renders a three.js scene with real light transport. Its current line targets WebGPU and its README warns that the WebGPU path tracer is not yet stable.
+`three-gpu-pathtracer` renders a three.js scene with real light transport. Its newest releases target WebGPU and its README warns that the WebGPU path tracer is not yet stable; `assets/realism-pathtrace.js` pins the WebGL release 0.0.23.
 
 - Use for stills, turntables rendered ahead of time, and reference frames to compare a real-time scene against.
 - It accumulates samples: the image starts noisy and clears over seconds to minutes.
