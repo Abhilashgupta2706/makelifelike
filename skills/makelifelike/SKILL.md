@@ -59,7 +59,7 @@ Run `python3 scripts/find_blender.py`. If Blender is found and the result is a s
 
 ## Path-traced stills (no Blender needed)
 
-For a final still or pre-rendered frame on a computer with a real GPU, path trace it: this is the largest jump in realism the browser offers. Use `assets/realism-pathtrace.js` (import map lines and scene rules are at the top of the file), set `window.__result` to what `pathTrace` returns and `window.__ready = true` when done, then from the project folder run `node <skill>/scripts/render.mjs page.html out.png` (Node 22+, Chrome or Edge). When `ok` is false, render the normal way and say why. Expect minutes per frame on a laptop. It is not for real-time views.
+For a final still or pre-rendered frame on a computer with a real GPU, path trace it: light bounces and shadows come out far closer to a camera than the normal renderer (not yet compared blind). Use `assets/realism-pathtrace.js` (import map lines and scene rules are at the top of the file), set `window.__result` to what `pathTrace` returns and `window.__ready = true` when done, then from the project folder run `node <skill>/scripts/render.mjs page.html out.png` (Node 22+, Chrome or Edge). When `ok` is false, render the normal way and say why. Expect minutes per frame on a laptop. It is not for real-time views.
 
 ## Check before you report
 
