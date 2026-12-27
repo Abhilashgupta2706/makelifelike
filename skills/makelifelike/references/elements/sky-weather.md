@@ -72,3 +72,17 @@ Numbers: primary bow radius 42°, secondary 50 to 53° with colours reversed; no
 Web: thin additive arc or noise curtains, low intensity. Offline: volume or composited layer.
 Prompt: "faint rainbow opposite a low sun after rain" / "green aurora curtains with vertical rays, stars visible".
 Check: bow and shadows agree (your shadow points at its centre).
+
+## Ready-made states (three.js): `assets/realism-sky.js`
+`const sky = setSky(renderer, scene, name, opts)`; `sky.update(t)` each frame; `sky.dispose()` before the next. Needs `realism-kit.js` and `realism-effects.js` beside it.
+
+| name | sets |
+|---|---|
+| `clear-day`, `golden-hour`, `overcast` | sky, clouds, sun, sky light, haze, exposure |
+| `rain`, `thunderstorm` | dark cloud, streaks and splashes; lightning with flash shadows, `thunderDelay`; `sky.wet` asks you to wet your materials |
+| `snow`, `fog` | falling flakes / thick haze (`visibilityM`); lay snow on your own surfaces |
+| `night-stars`, `moonlit` | stars, Milky Way / cratered moon with `phase` (0 new, 0.5 full) and moonlight |
+| `city-night` | sky glow, generic blocks with lit windows, street lamps (`city:false` to omit) |
+| `mars-day`, `mars-sunset` | butterscotch dust sky / blue sunset halo, smaller sun |
+
+Sun and moon are true size (`discScale`, `moonScale` to enlarge). Colours and exposures are art-directed, not measured.

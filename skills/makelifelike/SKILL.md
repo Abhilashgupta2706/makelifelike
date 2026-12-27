@@ -40,6 +40,7 @@ When the thing is in this table, import the module and adapt it. Do not rebuild 
 | Soft light and bounce for a still, cloth drape, pillows, view out of a window | `realism-studio.js` (`accumulate`, `drapeCloth`, `pillowGeometry`, `windowView`) |
 | Ocean with reflections, grass, moving sun | `realism-elements.js` |
 | Fire, smoke, fog, water splash, rain | `realism-effects.js` |
+| Whole sky and weather in one call: clear, golden hour, overcast, rain, thunderstorm, snow, fog, stars, moon, city night, Mars | `realism-sky.js` (`setSky`) |
 | Glass, liquids, bottles, perfume, jars, cans, cartons, mirror | `realism-glass.js` |
 | Carpet, towel, curtain, fabrics, chairs | `realism-fabrics.js` |
 | Phones, chargers, TV, fans, lamps, dish, antenna, tower, petrol pump, concrete, brick | `realism-objects.js` |

@@ -38,11 +38,12 @@ or just say: "use makelifelike to make this as realistic as possible".
 |---|---|
 | Autopilot | Looks at the work, lists what is visible, fixes the biggest faults first, then has a fresh reviewer find what is still wrong |
 | Element library | Short written entries: nature, weather, buildings, vehicles, interiors, products, fabrics, electronics, outdoor structures, people, animals, space, movement, sound |
-| three.js code | Light, soft bounce, cloth, ocean, fire, smoke, fog, splashes, rain, glass and liquids, carpets, chairs, phones, fans, towers, plants, interiors |
+| three.js code | Sky, weather and night (rain, storm, snow, stars, moon, city lights, Mars), light, soft bounce, cloth, ocean, fire, smoke, fog, splashes, rain, glass and liquids, carpets, chairs, phones, fans, towers, plants, interiors |
 | Blender route | **Optional.** Everything else works without Blender; when it is found and you need a still or video, it is used for higher quality |
 | Scanned assets | Downloader for free CC0 files. Poly Haven tested on the live site; ambientCG search tested, download not |
 | Checks | Scene checks (sizes, floating objects, materials, lights), frame checks, and a separate judge |
 
+![Sky, weather and night](docs/sky-weather-night.jpg)
 ![Effects](docs/family-effects.jpg)
 ![Glass and products](docs/family-glass.jpg)
 ![Fabrics and chairs](docs/family-fabrics.jpg)
