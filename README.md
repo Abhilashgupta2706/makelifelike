@@ -55,11 +55,13 @@ or just say: "use makelifelike to make this as realistic as possible".
 
 Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without knowing which was which. 10 means it cannot be told from a photograph. All tests are small, so read them as first readings.
 
-**The reviewer step (new in 1.2.0).** Three browser scenes, two follow-up builds each, two reviewers:
+**The reviewer step (new in 1.2.0).** Three browser scenes built by plain Claude, two follow-up builds each, two reviewers:
 
 | First build | Same AI checks its own screenshots | A fresh reviewer lists faults, then they are fixed |
 |---|---|---|
 | 5.2 | 5.6 | **6.4** |
+
+**Plugin against plain Claude, both with the reviewer step.** Same three scenes, three reviewers: scenes built with the plugin (1.1 code parts) 5.7, scenes built without it 6.6. The plugin lost on all three. Path tracing and the sky module were not part of this test.
 
 **The ready-made code parts.** Three browser scenes, one build each, three reviewers: 5.2 with the plugin, 5.8 without it. **They did not make browser scenes look better.** Their value is building many kinds of object quickly.
 
