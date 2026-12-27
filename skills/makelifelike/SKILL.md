@@ -63,6 +63,8 @@ For a final still or pre-rendered frame on a computer with a real GPU, path trac
 
 ## Check before you report
 
+**Resting things must touch.** Required before the final capture: place everything that rests on something with `assets/realism-settle.js` (`settle`, bottom up: plate on table, then fruit on plate), and `checkResting` must return nothing. It measures real surfaces; `checkScene`'s floating test only compares bounding boxes. If something still *looks* like it floats after that, the fault is light, not position: add a soft contact shadow or ambient occlusion where it touches.
+
 `assets/realism-checks.js` `checkScene(THREE, scene, camera)` lists wrong sizes, floating or sunk objects, bad material values and light mistakes; fix or explain each. For video or animation, save frames and run `scripts/check_frames.py`.
 
 ## Before any code: five decisions
