@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- makelifelike: minimal WebGPURenderer + TSL example with ambient occlusion, bloom and grade.
+     Add ?gl to force the WebGL2 backend (the only backend this file was tested on). ?noao turns ambient occlusion off. -->
+<meta charset="utf-8"><title>makelifelike: WebGPU starter</title>
+<canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><style>body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import * as kit from './realism-kit-webgpu.js';
+const q=new URLSearchParams(location.search);
+const canvas=document.getElementById('c');
+const renderer=await kit.createRendererGPU(canvas,{forceWebGL:q.has('gl'),toneMapping:'neutral',exposure:0.55});
+const scene=new THREE.Scene(); const camera=new THREE.PerspectiveCamera(27,canvas.clientWidth/canvas.clientHeight,0.1,2000); camera.position.set(-3,1.5,5); camera.lookAt(0,0.5,0);
+const env=await kit.envFromSkyGPU(renderer,scene,{elevation:30,azimuth:-50});
+const sun=new THREE.DirectionalLight(0xfff1dd,3.2); sun.position.copy(env.direction).multiplyScalar(12); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:0.1,far:30}); sun.shadow.normalBias=0.01; scene.add(sun);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8c8a84,roughness:0.85})); g.receiveShadow=true; scene.add(g);
+const m=new THREE.MeshStandardMaterial({color:0xa88458,roughness:0.8});
+for(let i=0;i<6;i++){const b=new THREE.Mesh(new RoundedBoxGeometry(0.6,0.4,0.45,3,0.008),m); b.position.set((i%3)*0.62-0.6,0.2+Math.floor(i/3)*0.4,0); b.rotation.y=(i*37%7-3)*0.01; b.castShadow=b.receiveShadow=true; scene.add(b);}
+const s=new THREE.Mesh(new THREE.SphereGeometry(0.35,64,32),new THREE.MeshStandardMaterial({color:0xaab0b4,roughness:0.25,metalness:1})); s.position.set(1.4,0.35,0.6); s.castShadow=s.receiveShadow=true; scene.add(s);
+const post=kit.createPipeline(renderer,scene,camera,{ao:!q.has('noao'),bloom:true,grade:{vignette:0.2,grain:0.01,contrast:1.05}});
+post.render(); post.render();
+window.__info={backend:renderer.backend.isWebGPUBackend?'webgpu':'webgl2',rev:THREE.REVISION};
+window.__ready=true; renderer.setAnimationLoop(()=>post.render());
+</script>

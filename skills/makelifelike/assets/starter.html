@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>makelifelike starter: the realism ladder, one rung at a time</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; left: 12px; bottom: 12px; color: #fff; background: rgba(0,0,0,.55); padding: 8px 12px; border-radius: 8px; max-width: 70ch; }
+  #hud b { font-weight: 600; }
+  #hud button { font: inherit; margin-right: 6px; padding: 2px 10px; }
+</style>
+<!-- Pinned on purpose. The kit was tested with this exact release. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><button id="prev">Back</button><button id="next">Next rung</button> <span id="label"></span></div>
+<script type="module">
+/*
+ * A small loading yard, built eight times: stage 0 is what an AI gives you by default, and each later stage adds
+ * a step of the realism ladder in SKILL.md. Open with ?stage=0 ... ?stage=7. Add &clay for the grey clay check.
+ *   stage 1 = rungs 1 to 3 (scale and bevels, camera, colour pipeline)   stage 2 = rung 4 (key and sky)
+ *   stage 3 = rung 6 (contact)   stage 4 = rungs 7 and 8 (materials, view effects)   stage 5 = rung 9 (imperfection)
+ *   stage 6 = rung 10 (atmosphere)   stage 7 = rung 11 (grade)
+ * Stage 0 also uses the usual default camera, so 0 to 1 changes several things at once.
+ * Everything is procedural so the file runs offline. With scanned CC0 textures, a real HDRI
+ * and real models, the same ladder goes much further.
+ */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as kit from './realism-kit.js';
+
+const q = new URLSearchParams( location.search );
+const S = Math.max( 0, Math.min( 7, parseInt( q.get( 'stage' ) ?? '7', 10 ) ) );
+const TIER = q.get( 'tier' ) || 'high';
+const RUNGS = [
+	'0. Default AI output: flat colours, ambient light, sharp boxes, wide lens, no tone mapping',
+	'1. Foundation: real scale, 35 mm lens at eye height, bevelled edges, PBR, tone mapping',
+	'2. Light: one sun + sky as light, soft shadows, no ambient fill',
+	'3. Grounding: contact shadows where things touch',
+	'4. Materials: measured colours, roughness variation, fine bump, metal vs paint',
+	'5. Imperfection: nothing aligned, stains, wear, tyre marks',
+	'6. Atmosphere: distance haze matched to the horizon, depth layers',
+	'7. Grade: gentle contrast, vignette, grain, bloom only on true highlights (meant to be barely visible)'
+];
+document.getElementById( 'label' ).innerHTML = '<b>' + RUNGS[ S ] + '</b>';
+document.getElementById( 'prev' ).onclick = () => ( location.search = '?stage=' + Math.max( 0, S - 1 ) + '&tier=' + TIER );
+document.getElementById( 'next' ).onclick = () => ( location.search = '?stage=' + Math.min( 7, S + 1 ) + '&tier=' + TIER );
+
+const canvas = document.getElementById( 'c' );
+const scene = new THREE.Scene();
+
+/* ---------- renderer ---------- */
+let renderer;
+if ( S >= 1 ) {
+
+	renderer = kit.createRenderer( canvas, { tier: TIER, toneMapping: q.get( 'tm' ) || 'neutral', exposure: 1 } );
+
+} else {
+
+	renderer = new THREE.WebGLRenderer( { canvas, antialias: true } );
+	renderer.setSize( canvas.clientWidth, canvas.clientHeight, false );
+	renderer.toneMapping = THREE.NoToneMapping;
+
+}
+
+/* ---------- camera ---------- */
+const aspect = canvas.clientWidth / canvas.clientHeight;
+const camera = new THREE.PerspectiveCamera( S >= 1 ? kit.focalLengthToFov( 35 ) : 75, aspect, 0.1, 6000 );
+const target = new THREE.Vector3( 0.4, 0.75, 0 );
+if ( S >= 1 ) camera.position.set( - 4.4, 1.55, 6.4 ); // standing eye height, a few metres back
+else camera.position.set( - 2.2, 4.2, 3.6 ); // the usual "floating drone, wide lens" default
+camera.lookAt( target );
+const controls = new OrbitControls( camera, canvas );
+controls.target.copy( target );
+controls.enableDamping = true;
+
+/* ---------- materials ---------- */
+// Linear-ish plausible base colours (sRGB hex). Nothing pure white, nothing pure black, nothing fully saturated.
+const C = { concrete: 0x8c8a84, wall: 0xb9b4a6, wood: 0x9a7b55, card: 0xa88458, drum: 0x1f4f86, steel: 0xaab0b4, yellow: 0xc79a17, cone: 0xc9521a, rubber: 0x1c1c1c, door: 0x4d5a5f };
+const naive = { concrete: 0x999999, wall: 0xffffff, wood: 0xcc9933, card: 0xd2a679, drum: 0x0000ff, steel: 0xcccccc, yellow: 0xffff00, cone: 0xff6600, rubber: 0x000000, door: 0x336699 };
+const M = {};
+for ( const k in C ) {
+
+	if ( S === 0 ) M[ k ] = new THREE.MeshLambertMaterial( { color: naive[ k ] } );
+	else if ( S < 4 ) M[ k ] = new THREE.MeshStandardMaterial( { color: C[ k ], roughness: 0.6, metalness: 0 } );
+
+}
+
+if ( S >= 4 ) {
+
+	const sm = kit.makeSurfaceMaterial;
+	M.concrete = sm( { color: C.concrete, roughness: 0.8, roughnessVar: 0.3, colorVar: 0.2, grain: 0.5, speckle: 0.6, repeat: 80, roughnessRepeat: 17.3, seed: 3, bumpScale: 0.35 } );
+	M.wall = sm( { color: C.wall, roughness: 0.85, roughnessVar: 0.2, colorVar: 0.12, grain: 0.7, speckle: 0.7, repeat: 6, roughnessRepeat: 1.3, seed: 7, bumpScale: 1.2 } );
+	M.wood = sm( { color: C.wood, roughness: 0.74, roughnessVar: 0.25, colorVar: 0.3, grain: 0.9, stretch: 6, seed: 11, bumpScale: 1.2 } );
+	M.card = sm( { color: C.card, roughness: 0.86, roughnessVar: 0.12, colorVar: 0.1, grain: 0.35, stretch: 3, seed: 13 } );
+	M.drum = sm( { color: C.drum, roughness: 0.42, roughnessVar: 0.4, colorVar: 0.14, grain: 0.25, seed: 17 } ); // paint over steel is NOT metal
+	M.steel = sm( { color: C.steel, roughness: 0.38, roughnessVar: 0.35, colorVar: 0.08, grain: 0.3, stretch: 4, seed: 19, metal: true } );
+	M.yellow = sm( { color: C.yellow, roughness: 0.5, roughnessVar: 0.35, colorVar: 0.16, grain: 0.3, seed: 23 } );
+	M.cone = sm( { color: C.cone, roughness: 0.55, roughnessVar: 0.3, colorVar: 0.14, grain: 0.3, seed: 29 } );
+	M.rubber = sm( { color: C.rubber, roughness: 0.85, roughnessVar: 0.15, colorVar: 0.2, grain: 0.5, seed: 31 } );
+	M.door = sm( { color: C.door, roughness: 0.5, roughnessVar: 0.35, colorVar: 0.18, grain: 0.3, stretch: 5, seed: 37 } );
+
+}
+
+/* ---------- geometry (1 unit = 1 metre) ---------- */
+const world = new THREE.Group();
+scene.add( world );
+// Seeded random so every stage gets the same layout.
+let seed = 7;
+const rnd = () => ( ( seed = ( seed * 16807 ) % 2147483647 ) / 2147483647 );
+const jit = ( a ) => ( S >= 5 ? ( rnd() - 0.5 ) * 2 * a : 0 );
+
+function box( w, h, d, mat, r = 0.008 ) {
+
+	// Stage 0 uses razor-sharp BoxGeometry. Real edges always have a radius that catches a highlight.
+	const g = S >= 1 ? new RoundedBoxGeometry( w, h, d, 3, Math.min( r, w / 2.2, h / 2.2, d / 2.2 ) ) : new THREE.BoxGeometry( w, h, d );
+	const m = new THREE.Mesh( g, mat );
+	m.castShadow = m.receiveShadow = true;
+	return m;
+
+}
+
+// ground slab, 40 x 40 m, with expansion joints every 4 m
+const ground = new THREE.Mesh( new THREE.PlaneGeometry( 240, 240, 160, 160 ).rotateX( - Math.PI / 2 ), M.concrete );
+ground.receiveShadow = true;
+world.add( ground );
+if ( S >= 4 ) kit.applyMacroVariation( ground, { scale: 5, amount: 0.22 } ); // no slab is one even tone across 60 m
+if ( S >= 2 ) { // the world does not end 30 m away: a hard ground edge at the horizon is an instant giveaway
+
+	const farGround = new THREE.Mesh( new THREE.PlaneGeometry( 6000, 6000 ).rotateX( - Math.PI / 2 ), new THREE.MeshStandardMaterial( { color: 0x8b8983, roughness: 0.95 } ) );
+	farGround.position.y = - 0.02;
+	farGround.userData.noContactShadow = true;
+	world.add( farGround );
+
+}
+if ( S >= 4 ) for ( let i = - 7; i <= 7; i ++ ) for ( const axis of [ 0, 1 ] ) {
+
+	const j = new THREE.Mesh( new THREE.PlaneGeometry( axis ? 56 : 0.008, axis ? 0.008 : 56 ).rotateX( - Math.PI / 2 ), new THREE.MeshStandardMaterial( { color: 0x45423d, roughness: 0.95 } ) );
+	j.position.set( axis ? 0 : i * 4 + 1.3, 0.0015, axis ? i * 4 + 0.7 : 0 );
+	j.receiveShadow = true;
+	j.userData.noContactShadow = true;
+	world.add( j );
+
+}
+
+// back wall with a recessed steel door and a kerb (recesses and thickness give depth)
+const wall = box( 16, 4.2, 0.3, M.wall, 0.01 );
+wall.position.set( 1, 2.1, - 3.4 );
+world.add( wall );
+const door = box( 3.2, 3.2, 0.08, M.door, 0.004 );
+door.position.set( 3.6, 1.6, - 3.22 );
+world.add( door );
+for ( let i = 0; i < 12; i ++ ) {
+
+	const slat = box( 3.1, 0.03, 0.03, M.door, 0.01 );
+	slat.position.set( 3.6, 0.25 + i * 0.26, - 3.17 );
+	world.add( slat );
+
+}
+
+if ( S >= 1 ) { // buildings are assemblies: coping on top, a frame round the door, a downpipe. A bare slab reads as a card.
+
+	const coping = box( 16.2, 0.09, 0.42, M.steel, 0.01 );
+	coping.position.set( 1, 4.245, - 3.4 );
+	world.add( coping );
+	for ( const [ w, h, x, y ] of [ [ 0.12, 3.3, 1.94, 1.65 ], [ 0.12, 3.3, 5.26, 1.65 ], [ 3.44, 0.14, 3.6, 3.27 ] ] ) {
+
+		const fr = box( w, h, 0.16, M.steel, 0.006 );
+		fr.position.set( x, y, - 3.2 );
+		world.add( fr );
+
+	}
+
+	const pipe = new THREE.Mesh( new THREE.CylinderGeometry( 0.04, 0.04, 4.1, 24 ), M.steel );
+	pipe.position.set( - 1.4, 2.05, - 3.2 );
+	pipe.castShadow = pipe.receiveShadow = true;
+	world.add( pipe );
+	for ( const y of [ 0.5, 2, 3.5 ] ) {
+
+		const br = box( 0.14, 0.03, 0.07, M.steel, 0.004 );
+		br.position.set( - 1.4, y, - 3.21 );
+		world.add( br );
+
+	}
+
+}
+
+const kerb = box( 16, 0.15, 0.25, M.concrete, 0.02 );
+kerb.position.set( 1, 0.075, - 3.12 );
+world.add( kerb );
+
+// pallet: 1.2 x 0.8 m EUR pallet built from real board sizes
+function pallet() {
+
+	const g = new THREE.Group();
+	for ( let i = 0; i < 5; i ++ ) {
+
+		const b = box( 1.2, 0.022, 0.145, M.wood );
+		b.position.set( jit( 0.004 ), 0.133, - 0.3275 + i * 0.16375 );
+		b.rotation.y = jit( 0.006 );
+		g.add( b );
+
+	}
+
+	for ( let i = 0; i < 3; i ++ ) {
+
+		const s = box( 0.145, 0.022, 0.8, M.wood );
+		s.position.set( - 0.5275 + i * 0.5275, 0.111, 0 );
+		g.add( s );
+		const base = box( 1.2, 0.022, 0.1, M.wood );
+		base.position.set( 0, 0.011, - 0.35 + i * 0.35 );
+		g.add( base );
+		for ( let k = 0; k < 3; k ++ ) {
+
+			const blk = box( 0.145, 0.078, 0.1, M.wood, 0.005 );
+			blk.position.set( - 0.5275 + i * 0.5275, 0.061, - 0.35 + k * 0.35 );
+			g.add( blk );
+
+		}
+
+	}
+
+	return g;
+
+}
+
+function carton( w, h, d ) {
+
+	const c = box( w, h, d, M.card, 0.006 );
+	if ( S >= 4 ) { // packing tape: a slightly glossier strip, a tiny detail that reads as "real object"
+
+		const tape = new THREE.Mesh( new THREE.PlaneGeometry( w * 1.001, 0.05 ).rotateX( - Math.PI / 2 ), new THREE.MeshStandardMaterial( { color: 0x9a8566, roughness: 0.28 } ) );
+		tape.position.y = h / 2 + 0.0008;
+		tape.userData.noContactShadow = true;
+		c.add( tape );
+		const label = new THREE.Mesh( new THREE.PlaneGeometry( 0.12, 0.08 ), new THREE.MeshStandardMaterial( { color: 0xd9d6cc, roughness: 0.55 } ) ); // shipping label
+		label.position.set( - w * 0.22, h * 0.12, d / 2 + 0.0008 );
+		label.userData.noContactShadow = true;
+		c.add( label );
+
+	}
+
+	return c;
+
+}
+
+const p1 = pallet();
+p1.position.set( - 0.6, 0, - 0.4 );
+p1.rotation.y = 0.05 + jit( 0.08 );
+world.add( p1 );
+const rows = [ [ - 0.3, 0.22 ], [ 0.3, 0.22 ], [ - 0.3, - 0.2 ], [ 0.3, - 0.2 ] ];
+for ( let layer = 0; layer < 3; layer ++ ) for ( const [ x, z ] of rows ) {
+
+	if ( layer === 2 && x > 0 && z > 0 ) continue; // one box missing: perfect stacks look generated
+	const c = carton( 0.58, 0.36, 0.4 );
+	c.position.set( x + jit( 0.012 ), 0.144 + 0.18 + layer * 0.362, z + jit( 0.012 ) );
+	c.rotation.y = jit( 0.04 );
+	p1.add( c );
+
+}
+
+const p2 = pallet(); // empty pallets, stacked
+p2.position.set( 1.7, 0, 0.6 );
+p2.rotation.y = - 0.35 + jit( 0.1 );
+world.add( p2 );
+const p3 = pallet();
+p3.position.set( 1.7 + jit( 0.03 ), 0.146, 0.6 + jit( 0.03 ) );
+p3.rotation.y = - 0.35 + jit( 0.06 );
+world.add( p3 );
+if ( S >= 5 ) { // a third one leaning on the wall: gravity and use
+
+	const p4 = pallet();
+	p4.rotation.set( Math.PI / 2 - 0.2, 0, 0 );
+	p4.position.set( - 3.4, 0.41, - 2.85 );
+	world.add( p4 );
+
+}
+
+// steel drum: lathe profile with rolled ribs and rims
+function drum( bodyMat ) {
+
+	const pts = [], R = 0.29, H = 0.88;
+	const prof = [ [ 0, 0 ], [ R - 0.01, 0 ], [ R + 0.008, 0.012 ], [ R + 0.008, 0.03 ], [ R, 0.045 ], [ R, 0.27 ], [ R + 0.012, 0.285 ], [ R + 0.012, 0.3 ], [ R, 0.315 ], [ R, 0.565 ], [ R + 0.012, 0.58 ], [ R + 0.012, 0.595 ], [ R, 0.61 ], [ R, H - 0.045 ], [ R + 0.008, H - 0.03 ], [ R + 0.008, H - 0.008 ], [ R - 0.012, H ], [ R - 0.02, H - 0.02 ], [ 0, H - 0.02 ] ];
+	for ( const [ x, y ] of prof ) pts.push( new THREE.Vector2( x, y ) );
+	const m = new THREE.Mesh( new THREE.LatheGeometry( pts, S >= 1 ? 64 : 12 ), bodyMat );
+	m.castShadow = m.receiveShadow = true;
+	return m;
+
+}
+
+const d1 = drum( M.drum );
+d1.position.set( - 2.5, 0, 0.5 );
+d1.rotation.y = 1;
+world.add( d1 );
+const d2 = drum( M.drum );
+d2.position.set( - 3.15 + jit( 0.03 ), 0, 0.2 + jit( 0.03 ) );
+d2.rotation.y = 2.4;
+world.add( d2 );
+const d3 = drum( M.steel ); // bare galvanised drum: the only raw metal in the scene
+d3.position.set( - 2.75, 0, - 0.35 );
+world.add( d3 );
+
+// bollard, cone, painted floor line
+const bollard = new THREE.Mesh( new THREE.CapsuleGeometry( 0.07, 0.9, 8, S >= 1 ? 32 : 8 ), M.yellow );
+bollard.position.set( 2.9, 0.5, 2.2 );
+bollard.rotation.z = jit( 0.03 );
+bollard.castShadow = bollard.receiveShadow = true;
+world.add( bollard );
+// Lathe profiles run bottom to top. Top to bottom flips the faces: the mesh renders inside out and casts no shadow.
+const coneProfile = [ [ 0, 0 ], [ 0.19, 0 ], [ 0.19, 0.03 ], [ 0.135, 0.03 ], [ 0.03, 0.49 ], [ 0.02, 0.5 ], [ 0, 0.5 ] ].map( ( [ x, y ] ) => new THREE.Vector2( x, y ) );
+const cone = new THREE.Mesh( new THREE.LatheGeometry( coneProfile, S >= 1 ? 48 : 8 ), M.cone );
+cone.position.set( 0.6 + jit( 0.2 ), 0, 2.6 );
+cone.castShadow = cone.receiveShadow = true;
+world.add( cone );
+const line = new THREE.Mesh( new THREE.PlaneGeometry( 14, 0.1 ).rotateX( - Math.PI / 2 ), M.yellow );
+line.position.set( 0, 0.002, 1.6 );
+line.receiveShadow = true;
+line.userData.noContactShadow = true;
+world.add( line );
+
+/* ---------- rung 5: imperfection as decals ---------- */
+if ( S >= 5 ) {
+
+	const decal = ( draw, w, h, x, z, rot, opacity ) => {
+
+		const c = document.createElement( 'canvas' );
+		c.width = c.height = 512;
+		draw( c.getContext( '2d' ) );
+		const t = new THREE.CanvasTexture( c );
+		t.colorSpace = THREE.SRGBColorSpace;
+		const m = new THREE.Mesh( new THREE.PlaneGeometry( w, h ).rotateX( - Math.PI / 2 ), new THREE.MeshStandardMaterial( { map: t, transparent: true, opacity, roughness: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: - 2 } ) );
+		m.position.set( x, 0.003, z );
+		m.rotation.y = rot;
+		m.receiveShadow = true;
+		m.userData.noContactShadow = true;
+		world.add( m );
+
+	};
+
+	// oil stain: dark and smoother than dry concrete
+	decal( ( g ) => {
+
+		for ( let i = 0; i < 40; i ++ ) {
+
+			const x = 256 + ( rnd() - 0.5 ) * 200, y = 256 + ( rnd() - 0.5 ) * 140, r = 20 + rnd() * 70;
+			const grd = g.createRadialGradient( x, y, 0, x, y, r );
+			grd.addColorStop( 0, 'rgba(34,30,26,0.24)' );
+			grd.addColorStop( 1, 'rgba(28,24,20,0)' );
+			g.fillStyle = grd;
+			g.fillRect( 0, 0, 512, 512 );
+
+		}
+
+	}, 1.1, 0.9, - 1.2, 2.5, 0.4, 0.7 );
+	// tyre marks from a forklift turning
+	decal( ( g ) => {
+
+		g.strokeStyle = 'rgba(20,20,20,0.55)';
+		g.lineCap = 'round';
+		for ( const off of [ 0, 70 ] ) for ( let k = 0; k < 14; k ++ ) {
+
+			g.lineWidth = 5 + rnd() * 5;
+			g.globalAlpha = 0.035 + rnd() * 0.05;
+			g.beginPath();
+			g.arc( 256, 700, 520 - off + ( rnd() - 0.5 ) * 6, - 2.2, - 0.95 );
+			g.stroke();
+
+		}
+
+	}, 7, 7, 1.6, 4.2, - 0.3, 0.8 );
+	// scuffed paint line: knock holes out of the yellow strip
+	const cv = document.createElement( 'canvas' );
+	cv.width = 1024;
+	cv.height = 16;
+	const g = cv.getContext( '2d' );
+	g.fillStyle = '#fff';
+	g.fillRect( 0, 0, 1024, 16 );
+	g.fillStyle = '#000';
+	for ( let i = 0; i < 46; i ++ ) { // a few worn-through patches where wheels cross, not pixel confetti
+
+		g.beginPath();
+		g.ellipse( rnd() * 1024, rnd() * 16, 3 + rnd() * 22, 2 + rnd() * 7, rnd(), 0, 6.283 );
+		g.fill();
+
+	}
+
+	const a = new THREE.CanvasTexture( cv );
+	line.material = line.material.clone();
+	line.material.alphaMap = a;
+	line.material.alphaTest = 0.5;
+
+}
+
+/* ---------- rung 6: depth layers far away, so haze has something to act on ---------- */
+if ( S >= 6 ) {
+
+	// Three ranges of low hills at 1.2, 2.2 and 3.6 km. Same dark green on all: only the haze makes each range paler
+	// and bluer than the one in front. That stepping is aerial perspective, the main depth cue outdoors.
+	const hill = new THREE.MeshStandardMaterial( { color: 0x3f4a37, roughness: 1 } );
+	for ( const [ dist, n, hgt ] of [ [ 1200, 7, 70 ], [ 2200, 8, 130 ], [ 3600, 9, 230 ] ] ) for ( let i = 0; i < n; i ++ ) {
+
+		const a = - 0.15 + ( i / n ) * 1.7 + rnd() * 0.1; // spread across the open side of the view
+		const m = new THREE.Mesh( new THREE.SphereGeometry( 1, 32, 16 ), hill );
+		m.scale.set( dist * ( 0.22 + rnd() * 0.2 ), hgt * ( 0.6 + rnd() * 0.7 ), dist * 0.12 );
+		m.position.set( Math.sin( a ) * dist, - hgt * 0.15, - Math.cos( a ) * dist );
+		m.rotation.y = - a;
+		m.userData.noContactShadow = true;
+		world.add( m );
+
+	}
+
+	const fence = new THREE.MeshStandardMaterial( { color: 0x6f7570, roughness: 0.7 } );
+	for ( let i = 0; i < 40; i ++ ) {
+
+		const post = box( 0.06, 2.2, 0.06, fence, 0.01 );
+		post.position.set( - 16 - i * 2.5, 1.1, - 3.4 - i * 0.02 );
+		world.add( post );
+
+	}
+
+}
+
+/* ---------- light ---------- */
+const SUN = { elevation: 27, azimuth: - 52 };
+let env = null, contact = null, post = null;
+const BOUNDS = new THREE.Box3( new THREE.Vector3( - 7, 0, - 4 ), new THREE.Vector3( 6, 4.5, 6 ) );
+
+if ( S < 2 ) {
+
+	// The tutorial default: ambient light flattens every form and nothing casts a shadow.
+	scene.background = new THREE.Color( 0x87ceeb );
+	scene.add( new THREE.AmbientLight( 0xffffff, S === 0 ? 2.2 : 1.6 ) );
+	const d = new THREE.DirectionalLight( 0xffffff, S === 0 ? 1.5 : 1.2 );
+	d.position.set( - 3, 6, 4 );
+	scene.add( d );
+
+} else {
+
+	// One mood preset drives sky, sun colour, sun:sky contrast and exposure together.
+	env = await kit.envFromSky( renderer, scene, { mood: 'afternoon', elevation: SUN.elevation, azimuth: SUN.azimuth } );
+	kit.addSun( scene, { direction: env.direction, kelvin: env.mood.sunKelvin, whiteBalance: env.mood.whiteBalance, intensity: env.mood.sun, balanceWith: env, fit: BOUNDS, tier: TIER, softness: 3 } );
+
+}
+
+if ( S >= 3 ) contact = kit.createContactShadows( renderer, scene, { size: 14, x: - 0.5, z: 0.8, height: 0.9, blur: 2.4, opacity: 0.5 } );
+if ( S >= 6 ) kit.addHaze( scene, { visibilityKm: 6, color: 0xb4c3d1 } );
+if ( S >= 7 ) post = await kit.createPost( renderer, scene, camera, { tier: TIER, bloom: { strength: 0.1, radius: 0.7, threshold: 1.0 }, grade: { vignette: 0.2, grain: 0.012, contrast: 1.08, saturation: 1.06 } } );
+
+/* ---------- loop ---------- */
+function resize() {
+
+	const w = canvas.clientWidth, h = canvas.clientHeight;
+	renderer.setSize( w, h, false );
+	post?.setSize( w * renderer.getPixelRatio(), h * renderer.getPixelRatio() );
+	camera.aspect = w / h;
+	camera.updateProjectionMatrix();
+
+}
+
+addEventListener( 'resize', resize );
+
+function frame() {
+
+	controls.update();
+	if ( post ) post.render();
+	else renderer.render( scene, camera );
+
+}
+
+// Rung 5 of the ladder, the grey clay check: add ?clay to any stage. If the frame does not read well in plain grey,
+// the light is wrong and no material will save it.
+if ( q.has( 'clay' ) ) {
+
+	const clay = new THREE.MeshStandardMaterial( { color: new THREE.Color().setRGB( 0.18, 0.18, 0.18 ), roughness: 0.9 } );
+	world.traverse( ( n ) => {
+
+		if ( n.isMesh && ! n.material.transparent ) n.material = clay;
+
+	} );
+
+}
+
+contact?.update();
+frame();
+frame();
+// Numbers an agent can read without looking at pixels.
+window.__stats = kit.frameStats( renderer );
+window.__audit = S >= 1 ? kit.auditRealism( scene, renderer, camera ) : [];
+window.__info = { revision: THREE.REVISION, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+window.__ready = true;
+renderer.setAnimationLoop( frame );
+</script>
+</body>
+</html>

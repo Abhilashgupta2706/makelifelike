@@ -1,0 +1,15 @@
+{
+  "name": "makelifelike",
+  "description": "MakeLifelike by Abhilash Gupta",
+  "owner": {
+    "name": "Abhilash Gupta",
+    "url": "https://abhilash-gupta.web.app"
+  },
+  "plugins": [
+    {
+      "name": "makelifelike",
+      "source": "./",
+      "description": "Realism autopilot for 3D, video, animation, 2D and AI prompts"
+    }
+  ]
+}
