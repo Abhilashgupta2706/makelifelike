@@ -32,7 +32,7 @@ Ask first only for: downloading assets, installing or upgrading packages, changi
 
 ## Start from tested code, not from scratch
 
-When the thing is in this table, import the module and adapt it. Do not rebuild it. Paths are in `assets/`; read the exports at the top of the file.
+When the thing is in this table, import the module and adapt it. Do not rebuild it. **Exception: cloth and glass.** Write your own code for them, shaped to this scene: in blind close-up tests that beat or matched the helpers (`drapeCloth`, `realism-fabrics.js`, `realism-glass.js`). Use those only as a starting point when the user wants speed or consistency. Paths are in `assets/`; read the exports at the top of the file.
 
 | Need | Module |
 |---|---|

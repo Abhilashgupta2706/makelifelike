@@ -65,6 +65,8 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 **Four ways, first builds, no reviewer step.** Same three scenes, one build each, three reviewers: plain Claude 5.7, full plugin 5.4, plugin told to prefer scanned assets 5.1, written guidance without the code parts 5.0. The gaps are too small to separate from luck: no browser-quality gain has been shown, and removing the code parts did not help either.
 
+**Close-up objects, eight pairs each, three reviewers.** Code an AI wrote itself against the plugin's own helpers: contact shadows 5 pairs to 2 for the AI (1 split), cloth 5 to 1 (2 split), glass 4 to 4. So for cloth and glass the plugin now tells the AI to write its own.
+
 **The ready-made code parts.** Three browser scenes, one build each, three reviewers: 5.2 with the plugin, 5.8 without it. **They did not make browser scenes look better.** Their value is building many kinds of object quickly.
 
 **Blender.** One bedroom, one build each: 6.0 without the plugin, 7.0 with it.
