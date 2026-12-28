@@ -17,13 +17,15 @@ Build the scene your own way: you choose the composition, code and assets to fit
 1. Render the result.
 2. Give only the request and the picture to a new agent (`realism-judge`): the eight most damaging faults, worst first, each with where it is and a fix.
 3. Fix them, render the same view, compare, and keep the better one.
-4. Stop after two rounds. Without a second agent, put the picture away, then walk the checklist in `agents/realism-judge.md`.
+4. Stop after two rounds.
+
+Do not skip step 2 when you have a tool that starts agents, even if your first render looks good. If you have none, walk the checklist in `../../agents/realism-judge.md` yourself (the path is from this folder) and call it a self-check, not a review.
 
 ## Only when stuck
 Look up the one entry you need: `references/elements/INDEX.md` (element notes), `references/troubleshooting.md`, or a module in `assets/` (read its exports first).
 
 ## Report
-Say what still looks fake and what would fix it. Anything you could not render is unverified: say so.
+Start with one line: `Review: independent reviewer, N rounds` or `Review: self-check only (no second agent)`. Then say what still looks fake and what would fix it. Anything you could not render is unverified: say so.
 
 ## The library (look things up here; do not read it all)
 

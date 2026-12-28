@@ -57,6 +57,8 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 **The current way of working (1.5.0).** Three new scenes, two builds each, three AI reviewers: plain Claude in one go 5.1, plain Claude with a second self-check pass 5.6, plugin 6.2. It costs about three agent passes instead of one, it did not win every scene (a desk at night went to plain Claude, 6.5 against 6.2), and it has not been compared with plain Claude given the same fresh reviewer, so the gain may come from the reviewer step alone.
 
+**Outdoor scenes, with the same reviewer on both sides (1.5.1).** Four browser scenes (city avenue, rainy old town street, office at golden hour, snowy village house), three AI reviewers: plain Claude in one go 4.1, plugin in one go 4.3, plain Claude plus a fresh reviewer 4.7, plugin 4.9. The plugin won two scenes and lost two, so this is a tie: **most of the gain comes from the reviewer step, which you can use without the plugin.** The common faults on both sides were toy-like cars and people, blank background buildings and surfaces that are too clean.
+
 **The reviewer step (new in 1.2.0).** Three browser scenes built by plain Claude, two follow-up builds each, two reviewers:
 
 | First build | Same AI checks its own screenshots | A fresh reviewer lists faults, then they are fixed |
