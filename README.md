@@ -61,6 +61,10 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 **Ready-made cars and the AI photo pass (new in 1.6.0).** A blind test with AI judges (six in the first round, five in the second, where the result was already decided) comparing pictures in pairs, first on three scenes with one change at a time, then on fresh day-street builds (three per side, all nine pairings). Ready-made cars: 15 of 18 votes, then 7 of 9 pairings. Photo pass: 17 of 18 votes, then at least 8 of 9 pairings. An identical pair split 9 to 9. Judges were AI, the second round used one scene, and the photo pass was tested on one Windows laptop with an Intel Arc GPU.
 
+**Scanned people, and writing kept readable (new in 1.7.0).** AI judges again, 18 votes each. Three Blender street scenes: scanned people beat built people 16.5 of 18, and beat the same scene with nobody in it 14 of 18, exactly the bar set beforehand, so read it as a narrow pass. Three scans, one still each. Plates and boards with random characters: readers got 100, 100 and 97 percent with `--keep` against 63, 87 and 70 percent without (the plain render: 100). The test boards floated in the air, so whether kept writing looks pasted on a real sign is not measured. The photo pass alone was also tried on a garage, a mountain road and a driveway and got 7.5 of 18: it is only shown to help on streets.
+
+**Ready-made cars in the browser, no Blender (1.7.0).** Three three.js scenes, each built by an AI with its own cars, then the same scenes with the ready-made cars swapped in: ready-made won 17 of 18 votes. A first round was thrown out because the judges did not reject its deliberately blurred picture; the figure is from the second round, with fresh judges and a clearer spoiled picture (0 of 18). Stills only, frame rate was not measured, and in one scene the car detail textures had to be removed or the path-traced frame came out black.
+
 **The reviewer step (new in 1.2.0).** Three browser scenes built by plain Claude, two follow-up builds each, two reviewers:
 
 | First build | Same AI checks its own screenshots | A fresh reviewer lists faults, then they are fixed |
@@ -81,18 +85,18 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 ## AI photo pass (optional)
 
-Still pictures only. Needs [FastSD CPU](https://github.com/rupeshs/fastsdcpu) (MIT) and the FLUX.2 klein 4B OpenVINO model (Apache 2.0, 4.6 GB). It takes about 2 minutes a picture on an Intel Arc GPU, outputs 1024 pixels wide, can garble small text and number plates, and may soften clouds or darken the grade.
+Still pictures only. Needs [FastSD CPU](https://github.com/rupeshs/fastsdcpu) (MIT) and the FLUX.2 klein 4B OpenVINO model (Apache 2.0, 4.6 GB). It takes about 2 minutes a picture on an Intel Arc GPU, outputs 1024 pixels wide, can garble small text and number plates (`--keep mask.png` copies those pixels back from the render), and may soften clouds or darken the grade.
 
 ## Limits
 
 - Most element entries are written guidance, not tested code. No list covers everything.
 - Rendered with software only: frame rate, WebGPU and GPU rendering are untested. The Blender script was run through the `bpy` package on Linux, not the desktop app on Windows or macOS.
-- People, faces, animals and food need scanned assets, offline rendering or AI video tools to look real.
+- Scanned people are frozen poses of ten adults: stills and background figures, not walking or talking. Faces in close-up, animals and food need scanned assets, offline rendering or AI video tools to look real.
 - Screenshot scripts need Python with `playwright` and `pillow`, and Chrome.
 
 ## Network and downloads
 
-The plugin sends no data about you. The script that downloads assets is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org`, `models.vinish.dev` (ready-made cars, **CC BY 4.0: you must credit "Car models by Vinish Kapoor (vinish.dev)"**) and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project. `scripts/photo_pass.py` runs FastSD CPU, which downloads its model from `huggingface.co` on first use. A path-traced page loads `three-gpu-pathtracer` and `three-mesh-bvh` from jsDelivr.
+The plugin sends no data about you. The script that downloads assets is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org`, `models.vinish.dev` (ready-made cars, **CC BY 4.0: you must credit "Car models by Vinish Kapoor (vinish.dev)"**), `huggingface.co` (scanned people from HSRD-100 by Digital Reality Lab, **CC BY 4.0: credit and link required**) and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project. `scripts/photo_pass.py` runs FastSD CPU, which downloads its model from `huggingface.co` on first use. A path-traced page loads `three-gpu-pathtracer` and `three-mesh-bvh` from jsDelivr.
 
 ## Contributing
 

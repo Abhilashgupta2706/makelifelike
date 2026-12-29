@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Search and download free assets (standard library only): CC0 from Poly Haven and ambientCG, CC BY 4.0 cars.
+"""Search and download free assets (standard library only): CC0 from Poly Haven and ambientCG, CC BY 4.0 cars and people.
 
   python3 fetch_assets.py search "brick wall" --source polyhaven --type textures
   python3 fetch_assets.py get polyhaven:ASSET_ID --res 1k            # prints the plan and size, downloads nothing
   python3 fetch_assets.py get polyhaven:ASSET_ID --res 1k --yes      # downloads
   python3 fetch_assets.py get car:hot-hatchback --yes                # GLB car, CC BY 4.0: credit it
+  python3 fetch_assets.py search walking --source person --type models
+  python3 fetch_assets.py get person:HSR0081-Body-004 --yes          # scanned real person, CC BY 4.0: credit it
 
 --type is hdris, textures or models. --out (default assets_cc0) holds the files, an API cache and manifest.json.
 Ids are pinned: once an id+resolution is in manifest.json, the same URLs, sizes and checksums are used again
@@ -18,12 +20,34 @@ from urllib.request import Request, urlopen
 USER_AGENT = "makelifelike/1.2"
 PH_API = "https://api.polyhaven.com"
 ACG_API = "https://ambientcg.com/api/v2/full_json"
-HOSTS = ("polyhaven.com", "polyhaven.org", "ambientcg.com", "models.vinish.dev")
+HOSTS = ("polyhaven.com", "polyhaven.org", "ambientcg.com", "models.vinish.dev", "huggingface.co")
 # Invented cars (no makes or logos), real size in metres, with interiors. CC BY 4.0, so the credit must travel with them.
 CARS = ("executive-sedan", "sport-sedan", "luxury-limousine", "boxy-off-roader", "luxury-suv", "rear-engine-sports-coupe",
         "grand-tourer", "muscle-coupe", "hot-hatchback", "retro-city-car", "electric-fastback", "mid-engine-supercar")
 CAR_PAGE = "https://vinish.dev/free-3d-models/realistic-cars"
 CAR_CREDIT = "Car models by Vinish Kapoor (vinish.dev), CC BY 4.0"
+# HSRD-100: photogrammetry scans of ten real, consenting adults in ten frozen poses each. Pose number and what they do.
+PEOPLE_URL = "https://huggingface.co/datasets/digitalrealitylab/HSRD-100"
+PEOPLE_CREDIT = "People scans: HSRD-100 by Digital Reality Lab (humanscanrepository.com), CC BY 4.0, " + PEOPLE_URL
+_POSES = """
+0015 female 23:009 standing phone,015 walking undressing,023 walking,032 walking bag,035 walking suitcase,049 standing selfie,054 walking bag,069 standing photo,070 standing selfie,087 standing stretching
+0023 male 62:017 walking,029 walking bag,042 walking,046 standing phone,052 standing talking phone,053 standing relaxed,054 standing relaxed,060 walking cart,071 standing photo,077 standing
+0027 female 41:004 standing relaxed,006 standing arms crossed,015 standing umbrella,025 walking,029 standing photo,038 standing pointing,039 standing waving,048 standing selfie,053 walking suitcase,068 standing texting phone
+0028 female 21:010 standing phone,016 standing umbrella,021 standing phone,028 standing phone,052 standing phone,053 standing texting phone,055 standing photo,058 walking bag,062 standing pointing,093 running
+0040 male 50:004 standing arms crossed,012 standing talking phone,023 standing arms crossed,027 standing phone,031 standing selfie,032 walking texting phone,037 walking suitcase,039 standing waving,074 walking,086 walking suitcase
+0042 male 24:002 standing relaxed,003 standing relaxed,007 standing texting phone,008 standing talking phone,010 standing umbrella,011 walking suitcase,014 standing undressing,018 standing relaxed,043 standing,045 standing relaxed
+0081 adult 25:004 walking,010 standing selfie,011 walking texting phone,014 standing,020 walking,033 standing pointing,034 standing waving,050 standing pointing,054 standing relaxed,074 standing relaxed
+0102 female 22:019 standing phone,020 standing texting phone,022 standing photo,034 standing relaxed,040 standing photo,042 walking bag,043 walking bag,048 standing waving,052 standing relaxed,073 stretching
+0112 female 60:007 standing texting phone,018 standing relaxed,023 standing talking phone,036 walking,044 walking suitcase,045 walking suitcase,062 walking suitcase,065 standing,074 standing phone,078 walking texting phone
+0161 male 64:002 standing arms crossed,006 walking,007 standing phone,009 standing talking phone,010 standing talking phone,011 standing photo,012 walking texting phone,013 standing umbrella,014 standing undressing,015 standing jacket
+"""
+PEOPLE = {}
+for _line in _POSES.split("\n")[1:-1]:
+    _who, _list = _line.split(":")
+    _pid, _sex, _age = _who.split()
+    for _item in _list.split(","):
+        _n, _what = _item.split(" ", 1)
+        PEOPLE["HSR%s-Body-%s" % (_pid, _n)] = "%s %s, %s" % (_sex, _age, _what)
 TYPES = {"hdris": ("HDRI", 0), "textures": ("Material", 1), "models": ("3DModel", 2)}
 CACHE_SECONDS = 24 * 3600
 # Poly Haven map name -> manifest role (the keys applyPBRSet() in realism-assets.js reads)
@@ -86,6 +110,13 @@ def search(source, kind, query, out, limit=10, refresh=False):
     if source == "car":
         return [(c, c.replace("-", " ")) for c in CARS if kind == "models"
                 and all(w in c + " car" for w in query.lower().split())][:limit]
+    if source == "person":
+        words = query.lower().split()
+        hits = [(i, d) for i, d in PEOPLE.items()
+                if kind == "models" and all(w == "person" or w in re.findall(r"\w+", d) for w in words)]
+        # one pose per person first, so a small --limit does not return the same face ten times
+        turn = [sum(j[:7] == i[:7] for j, _ in hits[:n]) for n, (i, _) in enumerate(hits)]
+        return [h for _, _, h in sorted(zip(turn, range(len(hits)), hits))][:limit]
     if source == "ambientcg":
         data = get_json(acg_url(q=query, type=TYPES[kind][0], limit=limit, sort="Popular"), out, refresh)
         return [(a["assetId"], a.get("displayName") or a["assetId"]) for a in data.get("foundAssets", [])][:limit]
@@ -188,7 +219,16 @@ def plan_car(aid, res, out, refresh=False):
                    "size": None, "md5": None, "role": "model"}]
 
 
-PLANS = {"polyhaven": plan_polyhaven, "ambientcg": plan_ambientcg, "car": plan_car}
+def plan_person(aid, res, out, refresh=False):
+    if aid not in PEOPLE:
+        raise AssetError("unknown person pose %r; see: search person --source person --type models" % aid)
+    meta = {"source": "HSRD-100", "id": aid, "type": "models", "resolution": res, "licence": "CC BY 4.0",
+            "author": "Digital Reality Lab", "credit": PEOPLE_CREDIT, "page": PEOPLE_URL, "name": PEOPLE[aid]}
+    url = "%s/resolve/main/data/%s/%s/scans/%s-Scan-LOD1.zip" % (PEOPLE_URL, aid[:7], aid, aid)
+    return meta, [{"url": url, "path": "people/%s/%s-Scan-LOD1.zip" % (aid, aid), "size": None, "md5": None, "role": "zip"}]
+
+
+PLANS = {"person": plan_person, "polyhaven": plan_polyhaven, "ambientcg": plan_ambientcg, "car": plan_car}
 
 
 def md5_of(path):
@@ -243,7 +283,8 @@ def unzip(path, out, rel_dir):
                 for chunk in iter(lambda: src.read(1 << 16), b""):
                     dst.write(chunk)
             stem, ext = os.path.splitext(name.lower())
-            role = ACG_MAPS.get(stem.rsplit("_", 1)[-1])
+            last = stem.rsplit("_", 1)[-1]
+            role = "color" if last == "diffuse" else ACG_MAPS.get(last)
             if ext in (".hdr", ".exr"):
                 role = "hdri"
             elif ext in (".glb", ".gltf", ".obj"):
@@ -268,7 +309,7 @@ def human(n):
 def get(spec, res, out, yes=False, refresh=False):
     source, _, aid = spec.partition(":")
     if source not in PLANS:
-        raise AssetError("use polyhaven:ID, ambientcg:ID or car:NAME")
+        raise AssetError("use polyhaven:ID, ambientcg:ID, car:NAME or person:ID")
     check_id(aid)
     check_id(res)
     key = "%s:%s@%s" % (source, aid, res)
@@ -318,11 +359,11 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("search", parents=[common])
     s.add_argument("query")
-    s.add_argument("--source", choices=("polyhaven", "ambientcg", "car"), default="polyhaven")
+    s.add_argument("--source", choices=("polyhaven", "ambientcg", "car", "person"), default="polyhaven")
     s.add_argument("--type", choices=tuple(TYPES), required=True)
     s.add_argument("--limit", type=int, default=10)
     g = sub.add_parser("get", parents=[common])
-    g.add_argument("asset", help="polyhaven:ID, ambientcg:ID or car:NAME")
+    g.add_argument("asset", help="polyhaven:ID, ambientcg:ID, car:NAME or person:ID")
     g.add_argument("--res", default="1k")
     g.add_argument("--yes", action="store_true")
     a = ap.parse_args(argv)

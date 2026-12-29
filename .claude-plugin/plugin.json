@@ -1,6 +1,6 @@
 {
   "name": "makelifelike",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Makes 3D scenes, video, animation, 2D art and AI image or video prompts look as real as the tool allows: works out what is in the frame and applies the matching rules.",
   "author": {
     "name": "Abhilash Gupta",

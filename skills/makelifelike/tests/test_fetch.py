@@ -173,5 +173,20 @@ class Cars(Base):
         self.assertEqual(self.run_main("get", "car:nope", "--yes")[0], 1)
 
 
+class People(Base):
+    def test_search_spreads_people_and_get_unpacks_with_credit(self):
+        self.assertEqual(len(fa.PEOPLE), 100)
+        hits = fa.search("person", "models", "walking", self.out, 8)
+        self.assertEqual(len({i[:7] for i, _ in hits}), 8)
+        self.assertNotIn("female", " ".join(d for _, d in fa.search("person", "models", "male", self.out, 100)))
+        aid = "HSR0081-Body-004"
+        self.routes = {fa.PEOPLE_URL: make_zip(["%s_LOD1.obj" % aid, "%s_LOD1_u0_v0_diffuse.png" % aid, "pose_metadata.json"])}
+        code, out, _ = self.run_main("get", "person:" + aid, "--yes")
+        self.assertEqual(code, 0)
+        self.assertIn("Credit required", out)
+        files = self.manifest("person:%s@1k" % aid)["files"]
+        self.assertTrue(files["model"].endswith(".obj") and files["color"].endswith("_diffuse.png"))
+
+
 if __name__ == "__main__":
     unittest.main()

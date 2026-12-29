@@ -20,9 +20,19 @@ def relight(render, photo):
     return Image.fromarray(np.clip(arr(photo) - blur(photo) + blur(render), 0, 255).astype(np.uint8))
 
 
+def keep_text(render, photo, mask):
+    """Put the render's own pixels back where mask is white (plates, signs), grown a little and feathered."""
+    from PIL import Image, ImageFilter
+    px = max(1, round(photo.width / 500))
+    mask = mask.convert("L").resize(photo.size, Image.LANCZOS)
+    mask = mask.filter(ImageFilter.MaxFilter(2 * px + 1)).filter(ImageFilter.GaussianBlur(px / 2))
+    return Image.composite(render.resize(photo.size, Image.LANCZOS), photo, mask)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--fastsd", default=os.environ.get("FASTSDCPU_DIR"), help="FastSD CPU folder")
+    ap.add_argument("--keep", metavar="MASK", help="white = keep the render's pixels (plates, signs); see keep_mask.py")
     ap.add_argument("files", nargs="+", metavar="IN OUT")
     a = ap.parse_args()
     src = os.path.join(a.fastsd or "", "src")
@@ -30,6 +40,9 @@ def main():
         ap.error("give --fastsd <FastSD CPU folder> (github.com/rupeshs/fastsdcpu, installed)")
     if len(a.files) % 2 or any(not os.path.isfile(p) for p in a.files[::2]):
         ap.error("files come as existing input, output pairs")
+    if a.keep and (len(a.files) != 2 or not os.path.isfile(a.keep)):
+        ap.error("--keep needs an existing mask and exactly one input, output pair")
+    keep = os.path.abspath(a.keep) if a.keep else None
     paths = [os.path.abspath(p) for p in a.files]
     os.environ.setdefault("DEVICE", "GPU")
     sys.path.insert(0, os.path.abspath(src))
@@ -55,7 +68,10 @@ def main():
         images = context.generate_text_to_image(settings, False, DEVICE)
         if not images:
             sys.exit(f"photo pass failed: {context.error}")
-        relight(render, images[0].convert("RGB")).save(out)
+        photo = relight(render, images[0].convert("RGB"))
+        if keep:
+            photo = keep_text(render, photo, Image.open(keep))
+        photo.save(out)
         print(out, round(time.time() - t), "s", flush=True)
 
 

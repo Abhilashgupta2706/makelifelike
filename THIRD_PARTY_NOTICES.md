@@ -25,3 +25,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+## Assets the plugin can download (not included in this repository)
+
+- Cars: by Vinish Kapoor (vinish.dev), CC BY 4.0.
+- Scanned people: [HSRD-100](https://huggingface.co/datasets/digitalrealitylab/HSRD-100) by Digital Reality Lab (humanscanrepository.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

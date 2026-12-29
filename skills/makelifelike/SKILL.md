@@ -9,7 +9,8 @@ Build the scene your own way: you choose the composition, code and assets to fit
 
 ## Rules that matter
 - Real assets first: free CC0 models, textures and HDRIs (`scripts/fetch_assets.py`; ask before downloading).
-- Cars: do not model them yourself when you can load a GLB. Fetch ready-made ones (`fetch_assets.py search car --source car --type models`, then `get car:NAME --yes`): real size in metres, with interiors, facing -Y in Blender. Vary the models; recolour materials whose names start with "Paint". Licence CC BY 4.0, so the credit "Car models by Vinish Kapoor (vinish.dev), CC BY 4.0" must go wherever the work is shown, and in your report.
+- Cars: do not model them yourself when you can load a GLB. Fetch ready-made ones (`fetch_assets.py search car --source car --type models`, then `get car:NAME --yes`): real size in metres, with interiors, facing -Y in Blender. Vary the models; recolour materials whose names start with "Paint". Licence CC BY 4.0, so the credit "Car models by Vinish Kapoor (vinish.dev), CC BY 4.0" must go wherever the work is shown, and in your report. In three.js load them with `GLTFLoader`: front faces +Z. If a `three-gpu-pathtracer` frame comes out black once they are in, remove `normalMap`, `roughnessMap`, `metalnessMap` and `aoMap` from the car materials.
+- People near the camera: do not model them when this is Blender. Fetch scanned real people (`fetch_assets.py search walking --source person --type models`, then `get person:ID --yes`, about 80 MB each, ask first) and place them with `scripts/load_person.py`. Each is one frozen pose, so stills and background figures only, never animation. Pick different people, turn them to fit what they are doing. CC BY 4.0: the credit the script prints must go wherever the work is shown, and in your report. Real persons: ordinary everyday scenes only, nothing sexual, demeaning, or showing them saying or endorsing something.
 - One main light with a clear direction; keep contrast. Filmic tone mapping (AgX or ACES), camera at a real height and lens.
 - Everything rests on something, with contact shade. Nothing perfectly clean, sharp or repeated.
 - Stills: if the computer has a real GPU, path trace (`assets/realism-pathtrace.js`, `scripts/render.mjs`). If Blender is found (`scripts/find_blender.py`), it may render stills and video (`references/blender.md`). Neither is required.
@@ -27,7 +28,11 @@ After the final render, a local AI image model can make a still look more like a
 
 `<fastsd>/env/Scripts/python.exe scripts/photo_pass.py --fastsd <fastsd> final.png photo.png`
 
-`DEVICE=CPU` runs it without an Intel GPU. Compare the two pictures: if anything moved, appeared, disappeared or changed time of day, keep the render. Give the user both files and say that small text and number plates can be garbled, the output is 1024 pixels wide, and it must not be used on video frames (they would flicker).
+Signs, plates or other writing in the frame: the pass garbles them, so keep those pixels from the render. As the last step of the Blender scene script, after the render, `sys.path.insert(0, "<scripts folder>"); from keep_mask import render_mask; render_mask("keep.png", ("plate*", "sign*"))` (text objects are always kept, the patterns name other objects), then add `--keep keep.png` (one picture per run). Without Blender, make the mask yourself: white over the writing, black elsewhere, same framing.
+
+It was tested on street scenes. On a garage, a mountain road and a driveway it did not win, so offer it for streets and for other scenes only as something the user compares.
+
+`DEVICE=CPU` runs it without an Intel GPU. Compare the two pictures: if anything moved, appeared, disappeared or changed time of day, keep the render. Give the user both files and say that small text and number plates can be garbled (less with `--keep`), the output is 1024 pixels wide, and it must not be used on video frames (they would flicker).
 
 ## Only when stuck
 Look up the one entry you need: `references/elements/INDEX.md` (element notes), `references/troubleshooting.md`, or a module in `assets/` (read its exports first).
