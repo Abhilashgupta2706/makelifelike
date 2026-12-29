@@ -59,6 +59,8 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 **Outdoor scenes, with the same reviewer on both sides (1.5.1).** Four browser scenes (city avenue, rainy old town street, office at golden hour, snowy village house), three AI reviewers: plain Claude in one go 4.1, plugin in one go 4.3, plain Claude plus a fresh reviewer 4.7, plugin 4.9. The plugin won two scenes and lost two, so this is a tie: **most of the gain comes from the reviewer step, which you can use without the plugin.** The common faults on both sides were toy-like cars and people, blank background buildings and surfaces that are too clean.
 
+**Ready-made cars and the AI photo pass (new in 1.6.0).** A blind test with AI judges (six in the first round, five in the second, where the result was already decided) comparing pictures in pairs, first on three scenes with one change at a time, then on fresh day-street builds (three per side, all nine pairings). Ready-made cars: 15 of 18 votes, then 7 of 9 pairings. Photo pass: 17 of 18 votes, then at least 8 of 9 pairings. An identical pair split 9 to 9. Judges were AI, the second round used one scene, and the photo pass was tested on one Windows laptop with an Intel Arc GPU.
+
 **The reviewer step (new in 1.2.0).** Three browser scenes built by plain Claude, two follow-up builds each, two reviewers:
 
 | First build | Same AI checks its own screenshots | A fresh reviewer lists faults, then they are fixed |
@@ -77,6 +79,10 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 ![Four bedrooms from an earlier round](docs/comparison.jpg)
 
+## AI photo pass (optional)
+
+Still pictures only. Needs [FastSD CPU](https://github.com/rupeshs/fastsdcpu) (MIT) and the FLUX.2 klein 4B OpenVINO model (Apache 2.0, 4.6 GB). It takes about 2 minutes a picture on an Intel Arc GPU, outputs 1024 pixels wide, can garble small text and number plates, and may soften clouds or darken the grade.
+
 ## Limits
 
 - Most element entries are written guidance, not tested code. No list covers everything.
@@ -86,7 +92,7 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 ## Network and downloads
 
-The plugin sends no data about you. The only script that goes online is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org` and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project. A path-traced page loads `three-gpu-pathtracer` and `three-mesh-bvh` from jsDelivr.
+The plugin sends no data about you. The script that downloads assets is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org`, `models.vinish.dev` (ready-made cars, **CC BY 4.0: you must credit "Car models by Vinish Kapoor (vinish.dev)"**) and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project. A path-traced page loads `three-gpu-pathtracer` and `three-mesh-bvh` from jsDelivr.
 
 ## Contributing
 

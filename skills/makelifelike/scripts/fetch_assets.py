@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Search and download CC0 assets from Poly Haven and ambientCG (standard library only).
+"""Search and download free assets (standard library only): CC0 from Poly Haven and ambientCG, CC BY 4.0 cars.
 
   python3 fetch_assets.py search "brick wall" --source polyhaven --type textures
   python3 fetch_assets.py get polyhaven:ASSET_ID --res 1k            # prints the plan and size, downloads nothing
   python3 fetch_assets.py get polyhaven:ASSET_ID --res 1k --yes      # downloads
+  python3 fetch_assets.py get car:hot-hatchback --yes                # GLB car, CC BY 4.0: credit it
 
 --type is hdris, textures or models. --out (default assets_cc0) holds the files, an API cache and manifest.json.
 Ids are pinned: once an id+resolution is in manifest.json, the same URLs, sizes and checksums are used again
@@ -17,7 +18,12 @@ from urllib.request import Request, urlopen
 USER_AGENT = "makelifelike/1.2"
 PH_API = "https://api.polyhaven.com"
 ACG_API = "https://ambientcg.com/api/v2/full_json"
-HOSTS = ("polyhaven.com", "polyhaven.org", "ambientcg.com")
+HOSTS = ("polyhaven.com", "polyhaven.org", "ambientcg.com", "models.vinish.dev")
+# Invented cars (no makes or logos), real size in metres, with interiors. CC BY 4.0, so the credit must travel with them.
+CARS = ("executive-sedan", "sport-sedan", "luxury-limousine", "boxy-off-roader", "luxury-suv", "rear-engine-sports-coupe",
+        "grand-tourer", "muscle-coupe", "hot-hatchback", "retro-city-car", "electric-fastback", "mid-engine-supercar")
+CAR_PAGE = "https://vinish.dev/free-3d-models/realistic-cars"
+CAR_CREDIT = "Car models by Vinish Kapoor (vinish.dev), CC BY 4.0"
 TYPES = {"hdris": ("HDRI", 0), "textures": ("Material", 1), "models": ("3DModel", 2)}
 CACHE_SECONDS = 24 * 3600
 # Poly Haven map name -> manifest role (the keys applyPBRSet() in realism-assets.js reads)
@@ -77,6 +83,9 @@ def acg_url(**params):
 
 def search(source, kind, query, out, limit=10, refresh=False):
     """Returns [(id, name)], best first."""
+    if source == "car":
+        return [(c, c.replace("-", " ")) for c in CARS if kind == "models"
+                and all(w in c + " car" for w in query.lower().split())][:limit]
     if source == "ambientcg":
         data = get_json(acg_url(q=query, type=TYPES[kind][0], limit=limit, sort="Popular"), out, refresh)
         return [(a["assetId"], a.get("displayName") or a["assetId"]) for a in data.get("foundAssets", [])][:limit]
@@ -170,6 +179,18 @@ def plan_ambientcg(aid, res, out, refresh=False):
                    "size": d.get("size"), "md5": None, "role": "zip"}]
 
 
+def plan_car(aid, res, out, refresh=False):
+    if aid not in CARS:
+        raise AssetError("unknown car %r; one of: %s" % (aid, ", ".join(CARS)))
+    meta = {"source": "vinish.dev", "id": aid, "type": "models", "resolution": res, "licence": "CC BY 4.0",
+            "author": "Vinish Kapoor", "credit": CAR_CREDIT, "page": CAR_PAGE, "name": aid.replace("-", " ")}
+    return meta, [{"url": "https://models.vinish.dev/realistic-cars/%s.glb" % aid, "path": "cars/%s.glb" % aid,
+                   "size": None, "md5": None, "role": "model"}]
+
+
+PLANS = {"polyhaven": plan_polyhaven, "ambientcg": plan_ambientcg, "car": plan_car}
+
+
 def md5_of(path):
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -246,8 +267,8 @@ def human(n):
 
 def get(spec, res, out, yes=False, refresh=False):
     source, _, aid = spec.partition(":")
-    if source not in ("polyhaven", "ambientcg"):
-        raise AssetError("use polyhaven:ID or ambientcg:ID")
+    if source not in PLANS:
+        raise AssetError("use polyhaven:ID, ambientcg:ID or car:NAME")
     check_id(aid)
     check_id(res)
     key = "%s:%s@%s" % (source, aid, res)
@@ -256,12 +277,14 @@ def get(spec, res, out, yes=False, refresh=False):
         items = pinned["downloads"]
         meta = {k: v for k, v in pinned.items() if k not in ("downloads", "files")}
     else:
-        meta, items = (plan_polyhaven if source == "polyhaven" else plan_ambientcg)(aid, res, out, refresh)
+        meta, items = PLANS[source](aid, res, out, refresh)
 
     todo = [i for i in items if not is_cached(i, out)]
     total = sum(i.get("size") or 0 for i in todo)
     unknown = sum(1 for i in todo if not i.get("size"))
-    print("%s  %s  by %s  (CC0)" % (key, meta["name"], meta["author"]))
+    print("%s  %s  by %s  (%s)" % (key, meta["name"], meta["author"], meta["licence"]))
+    if meta.get("credit"):
+        print("Credit required in the finished work: " + meta["credit"])
     for i in items:
         state = "cached" if i not in todo else human(i["size"]) if i.get("size") else "size unknown"
         print("  %-60s %s\n    %s" % (i["path"], state, i["url"]))
@@ -295,11 +318,11 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("search", parents=[common])
     s.add_argument("query")
-    s.add_argument("--source", choices=("polyhaven", "ambientcg"), default="polyhaven")
+    s.add_argument("--source", choices=("polyhaven", "ambientcg", "car"), default="polyhaven")
     s.add_argument("--type", choices=tuple(TYPES), required=True)
     s.add_argument("--limit", type=int, default=10)
     g = sub.add_parser("get", parents=[common])
-    g.add_argument("asset", help="polyhaven:ID or ambientcg:ID")
+    g.add_argument("asset", help="polyhaven:ID, ambientcg:ID or car:NAME")
     g.add_argument("--res", default="1k")
     g.add_argument("--yes", action="store_true")
     a = ap.parse_args(argv)

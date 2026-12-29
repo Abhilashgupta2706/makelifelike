@@ -158,5 +158,20 @@ class AmbientCG(Base):
             fa.unzip(path, self.out, "x")
 
 
+class Cars(Base):
+    def test_car_needs_yes_then_records_credit(self):
+        self.routes = {"https://models.vinish.dev/realistic-cars/hot-hatchback.glb": b"glb"}
+        self.assertEqual(self.run_main("get", "car:hot-hatchback")[0], 2)
+        self.assertEqual(self.requests, [])
+        code, out, _ = self.run_main("get", "car:hot-hatchback", "--yes")
+        self.assertEqual(code, 0)
+        self.assertIn("Credit required", out)
+        self.assertEqual(self.manifest("car:hot-hatchback@1k")["licence"], "CC BY 4.0")
+
+    def test_search_and_unknown_car(self):
+        self.assertIn("car:sport-sedan", self.run_main("search", "sedan", "--source", "car", "--type", "models")[1])
+        self.assertEqual(self.run_main("get", "car:nope", "--yes")[0], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

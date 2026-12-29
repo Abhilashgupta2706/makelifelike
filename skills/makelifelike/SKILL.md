@@ -9,6 +9,7 @@ Build the scene your own way: you choose the composition, code and assets to fit
 
 ## Rules that matter
 - Real assets first: free CC0 models, textures and HDRIs (`scripts/fetch_assets.py`; ask before downloading).
+- Cars: do not model them yourself when you can load a GLB. Fetch ready-made ones (`fetch_assets.py search car --source car --type models`, then `get car:NAME --yes`): real size in metres, with interiors, facing -Y in Blender. Vary the models; recolour materials whose names start with "Paint". Licence CC BY 4.0, so the credit "Car models by Vinish Kapoor (vinish.dev), CC BY 4.0" must go wherever the work is shown, and in your report.
 - One main light with a clear direction; keep contrast. Filmic tone mapping (AgX or ACES), camera at a real height and lens.
 - Everything rests on something, with contact shade. Nothing perfectly clean, sharp or repeated.
 - Stills: if the computer has a real GPU, path trace (`assets/realism-pathtrace.js`, `scripts/render.mjs`). If Blender is found (`scripts/find_blender.py`), it may render stills and video (`references/blender.md`). Neither is required.
@@ -20,6 +21,13 @@ Build the scene your own way: you choose the composition, code and assets to fit
 4. Stop after two rounds.
 
 Do not skip step 2 when you have a tool that starts agents, even if your first render looks good. If you have none, walk the checklist in `../../agents/realism-judge.md` yourself (the path is from this folder) and call it a self-check, not a review.
+
+## AI photo pass (stills only, optional)
+After the final render, a local AI image model can make a still look more like a photograph. It needs FastSD CPU (github.com/rupeshs/fastsdcpu) installed and a 4.6 GB model (FLUX.2 klein 4B, Apache 2.0) downloaded on first use: if either is missing, tell the user and ask before installing or downloading anything. Then, with FastSD's own Python (`env/Scripts/python.exe`, on Linux or macOS `env/bin/python`):
+
+`<fastsd>/env/Scripts/python.exe scripts/photo_pass.py --fastsd <fastsd> final.png photo.png`
+
+`DEVICE=CPU` runs it without an Intel GPU. Compare the two pictures: if anything moved, appeared, disappeared or changed time of day, keep the render. Give the user both files and say that small text and number plates can be garbled, the output is 1024 pixels wide, and it must not be used on video frames (they would flicker).
 
 ## Only when stuck
 Look up the one entry you need: `references/elements/INDEX.md` (element notes), `references/troubleshooting.md`, or a module in `assets/` (read its exports first).
