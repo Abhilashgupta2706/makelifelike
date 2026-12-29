@@ -92,7 +92,7 @@ Still pictures only. Needs [FastSD CPU](https://github.com/rupeshs/fastsdcpu) (M
 
 ## Network and downloads
 
-The plugin sends no data about you. The script that downloads assets is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org`, `models.vinish.dev` (ready-made cars, **CC BY 4.0: you must credit "Car models by Vinish Kapoor (vinish.dev)"**) and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project. A path-traced page loads `three-gpu-pathtracer` and `three-mesh-bvh` from jsDelivr.
+The plugin sends no data about you. The script that downloads assets is `scripts/fetch_assets.py`: it contacts `api.polyhaven.com`, `dl.polyhaven.org`, `models.vinish.dev` (ready-made cars, **CC BY 4.0: you must credit "Car models by Vinish Kapoor (vinish.dev)"**) and `ambientcg.com` (whose downloads redirect to `acg-download.struffelproductions.com`), shows what it will download and its size, and downloads nothing without `--yes`. Files go to `assets_cc0/` in your project. `scripts/photo_pass.py` runs FastSD CPU, which downloads its model from `huggingface.co` on first use. A path-traced page loads `three-gpu-pathtracer` and `three-mesh-bvh` from jsDelivr.
 
 ## Contributing
 
