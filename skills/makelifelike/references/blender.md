@@ -47,6 +47,9 @@ Useful options (`-- --help` lists all):
 | `--exposure --white-balance` | Fix brightness and colour cast after looking |
 | `--lens --fstop --focus NAME` | 35 mm rooms, 50 to 85 mm products; DOF only with `--fstop` |
 | `--bevel 0.004` | Edge radius in metres, `0` turns it off |
+| `--wear 0.5` | Crevice dirt, grime near the ground, soft patches, uneven gloss on every material (not glass or lamps) |
+| `--vary "Tree*"` | Random turn and size for copies (object origins at the base) |
+| `--audit` | Print what still gives the scene away, without rendering |
 | `--save out.blend` | Keep the changed scene. The input file itself is refused |
 
 The summary line starting `REALISM` lists every material name and any rule that matched nothing. Read it, write the `--material` rules, run again. Material names are not guessed.
@@ -63,6 +66,8 @@ The summary line starting `REALISM` lists every material name and any rule that 
 It does not model, unwrap, add textures, simulate cloth or add window lights. Do those in the scene (a cloth simulation, an area light in each window opening, scanned CC0 textures for anything near the camera). Scale must be metres.
 
 A file from someone else: the script opens `--input` blends with embedded scripts disabled. `blender -b FILE` follows the user's own Blender preference, so prefer `--input` for untrusted files.
+
+Downloaded models: `scripts/load_asset.py` places and scatters them from a scene script. Real trees are heavy (hundreds of thousands of triangles): copies share one mesh, so scatter copies, never duplicate the data.
 
 ## 6. After the render
 

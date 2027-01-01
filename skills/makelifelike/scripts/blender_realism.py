@@ -11,6 +11,9 @@ import argparse, fnmatch, json, math, os, sys, traceback
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wear_audit import audit, vary, wear
+
 # colour is used only when the material has no colour or texture of its own.
 # bump = (noise scale per metre, height in metres, stretch per axis)
 PRESETS = {
@@ -52,6 +55,9 @@ def parse():
     p.add_argument('--lens', type=float, help='focal length in mm')
     p.add_argument('--fstop', type=float, help='turns on depth of field')
     p.add_argument('--focus', help='object to focus on (default: scene centre)')
+    p.add_argument('--wear', type=float, default=0.0, metavar='0..1', help='crevice dirt, ground grime, uneven gloss; 0.5 is lived-in')
+    p.add_argument('--vary', action='append', default=[], metavar='PATTERN', help='object names whose copies get a random turn and size, e.g. "Tree*"')
+    p.add_argument('--audit', action='store_true', help='list what still gives the scene away, and do not render')
     a = p.parse_args(script_args())
     source = a.input or bpy.data.filepath
     if a.save and source and os.path.abspath(a.save) == os.path.abspath(source):
@@ -298,15 +304,20 @@ def main():
     bpy.context.view_layer.update()
     done, unused = materials(a.material)
     bevelled = bevel(scene, a.bevel) if a.bevel > 0 else 0
+    varied = vary(scene, a.vary)
+    if a.audit:
+        print('AUDIT ' + json.dumps(audit(scene)))
+        return
     sun_and_sky(scene, a)
     camera(scene, a)
+    worn = wear(scene, a.wear) if a.wear > 0 else []
     device = render_settings(scene, a)
     if a.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save), copy=True)
     bpy.ops.render.render(write_still=True)
     print('REALISM ' + json.dumps({
         'out': scene.render.filepath, 'device': device, 'denoise': scene.cycles.use_denoising,
-        'materials': done, 'rules_without_match': unused, 'bevelled': bevelled,
+        'materials': done, 'worn': len(worn), 'varied': varied, 'rules_without_match': unused, 'bevelled': bevelled,
         'all_materials': sorted(m.name for m in bpy.data.materials)}))
 
 

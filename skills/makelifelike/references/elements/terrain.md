@@ -20,6 +20,7 @@ Prompt: "clumpy wet soil, pebbles and litter, glossy ruts, raised footprints, ra
 
 ## Sand and desert
 Must: wind ripples (spacing 5 to 20 cm) across the wind, gentle windward and steep slip face on dunes (about 33° [m]); crisp ridge lines; fine grain glints; drifts against objects.
+Dune shot: one dune owns the frame, its crest a long S-curve that runs from near to far and thins to nothing at both ends; the slip face is one smooth shaded plane with a sharp top edge and a soft fan at the foot, never a separate flat patch. Put the sun to one side so one face is lit and one shaded, even at noon. Ripples are asymmetric, fork and merge, follow the slope, stop dead at the crest and fade with distance; none on the slip face, which has a few straight downhill slides instead. Far dunes get paler and bluer. Scale cue: a footprint trail or a dry twig. Avoid a wide field of many small equal dunes.
 Check: objects sink slightly and have sand piled on one side.
 Prompt: "wind-rippled dunes, crisp ridge lines, low raking sun, fine grain".
 

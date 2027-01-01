@@ -11,12 +11,24 @@ Build the scene your own way: you choose the composition, code and assets to fit
 - Real assets first: free CC0 models, textures and HDRIs (`scripts/fetch_assets.py`; ask before downloading).
 - Cars: do not model them yourself when you can load a GLB. Fetch ready-made ones (`fetch_assets.py search car --source car --type models`, then `get car:NAME --yes`): real size in metres, with interiors, facing -Y in Blender. Vary the models; recolour materials whose names start with "Paint". Licence CC BY 4.0, so the credit "Car models by Vinish Kapoor (vinish.dev), CC BY 4.0" must go wherever the work is shown, and in your report. In three.js load them with `GLTFLoader`: front faces +Z. If a `three-gpu-pathtracer` frame comes out black once they are in, remove `normalMap`, `roughnessMap`, `metalnessMap` and `aoMap` from the car materials.
 - People near the camera: do not model them when this is Blender. Fetch scanned real people (`fetch_assets.py search walking --source person --type models`, then `get person:ID --yes`, about 80 MB each, ask first) and place them with `scripts/load_person.py`. Each is one frozen pose, so stills and background figures only, never animation. Pick different people, turn them to fit what they are doing. CC BY 4.0: the credit the script prints must go wherever the work is shown, and in your report. Real persons: ordinary everyday scenes only, nothing sexual, demeaning, or showing them saying or endorsing something.
+- Blender nature, rooms, props: never build trees, rocks, grass or furniture from primitives. Search (`fetch_assets.py search boulder --source polyhaven --type models`), `get` them, place with `scripts/load_asset.py` (`load_asset`, and `scatter` for many copies). Open ground is never a flat plain colour: fetch a ground texture (`--type textures --res 2k`) and use `ground()` from the same script, which reaches the horizon, has gentle unevenness and hides the tile repeat. Use at least three different tree and rock models in one view.
+- Nothing is new or identical: run the Blender pass with `--wear 0.5` (crevice dirt, ground grime, uneven gloss) and `--vary "Tree*"` for copied plants and rocks, and before judging run `--audit`, which lists plain materials, identical copies, floating objects and camera or sky faults. Fix what is real; an entry is a thing to look at, not proof.
+- Last step on a finished render or frame folder: `scripts/camera_finish.py` (faint lens fringe, corner falloff, sensor noise, optional handheld drift). It hides nothing: never use it in place of fixing a scene.
 - One main light with a clear direction; keep contrast. Filmic tone mapping (AgX or ACES), camera at a real height and lens.
 - Everything rests on something, with contact shade. Nothing perfectly clean, sharp or repeated.
 - Stills: if the computer has a real GPU, path trace (`assets/realism-pathtrace.js`, `scripts/render.mjs`). If Blender is found (`scripts/find_blender.py`), it may render stills and video (`references/blender.md`). Neither is required.
 
+## Before you build (five lines, write them down)
+1. Subject: the one thing the viewer looks at, large in frame.
+2. Depth: what is near, what is far, and one thing of known size for scale (a footprint, a pen, a door).
+3. Light: where it comes from, which face of the subject it lights and which it leaves in shade. Never from behind the camera.
+4. The element entry for the subject and the main surface (`references/elements/INDEX.md`, then open those one or two files, not only the index).
+5. Which real assets the shot needs (models, textures, HDRI) and their ids. "None" is right only when no scan exists for anything in view.
+
 ## Then the loop (this is the point of the skill)
-1. Render the result.
+1. Render the result. In a Blender scene script, put this just before the render and read what it prints:
+   `sys.path.insert(0, "<scripts folder>"); from wear_audit import audit, wear; wear(bpy.context.scene, 0.4); print("AUDIT", audit(bpy.context.scene))`
+   Fix or explain every entry before step 2. Lower or drop `wear` for brand-new objects and for clean studio product shots.
 2. Give only the request and the picture to a new agent (`realism-judge`): the eight most damaging faults, worst first, each with where it is and a fix.
 3. Fix them, render the same view, compare, and keep the better one.
 4. Stop after two rounds.
