@@ -65,6 +65,8 @@ Fresh AIs built scenes, and AI reviewers scored the pictures out of 10 without k
 
 **Ready-made cars in the browser, no Blender (1.7.0).** Three three.js scenes, each built by an AI with its own cars, then the same scenes with the ready-made cars swapped in: ready-made won 17 of 18 votes. A first round was thrown out because the judges did not reject its deliberately blurred picture; the figure is from the second round, with fresh judges and a clearer spoiled picture (0 of 18). Stills only, frame rate was not measured, and in one scene the car detail textures had to be removed or the path-traced frame came out black.
 
+**Wear, scene audit, real assets and camera finish (new in 1.8.0): not shown to beat plain Claude.** For Blender scenes: a dirt and wear pass, an audit that lists flat materials, copied or floating objects and a missing camera or light, a loader that places downloaded Poly Haven models and textured ground, and a subtle lens and sensor finish. Two small practice runs against plain Claude (same model, one build per side, six AI judges per pair): a mug won 6 of 6 and shoes on a doormat 6 of 6, a desk 4 of 6, a sand dune lost 0 of 6 and then split 3 to 3 after a fix, a campfire lost 1 of 6 and a brick wall 0 of 6. Treat the new tools as working, not as proven to look better. Walking people and video were not built.
+
 **The reviewer step (new in 1.2.0).** Three browser scenes built by plain Claude, two follow-up builds each, two reviewers:
 
 | First build | Same AI checks its own screenshots | A fresh reviewer lists faults, then they are fixed |
